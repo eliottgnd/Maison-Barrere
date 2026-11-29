@@ -12,16 +12,30 @@ import logo from "@/assets/a-propos/logo.png";
 import perforation from "@/assets/a-propos/perforation.svg";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
+import verre from "@/assets/intro/verre.jpg";
+import ecran from "@/assets/intro/ecran.jpg";
+import fondMenu from "@/assets/menu/fond.jpg";
+import { ARCHIVES } from "@/components/archives/donnees";
+import Paquets, { Vignette, type Paquet } from "./Paquets";
 import styles from "./a-propos.module.css";
 
 /* Le manifeste : une feuille de classeur posée sur deux autres, sur une
    table noire.
 
    Les feuilles arrivent l'une après l'autre, puis le texte se lit ligne à
-   ligne. « l'ancienne maison » est un souvenir : le survoler fait glisser
-   trois photos sur la feuille — la maison, un papier, Juliette — qui
-   repartent quand la souris s'en va. Au doigt, un toucher les montre et un
-   second les range. */
+   ligne. Entre les mots, des vignettes : chacune garde un paquet de
+   tirages qui sort quand on la survole ou qu'on la presse (voir
+   Paquets.tsx). « l'ancienne maison » garde les trois photos que la
+   maquette fait apparaître à son survol. */
+
+const image = (slug: string) => ARCHIVES.find((a) => a.slug === slug)!.image;
+
+const PAQUETS: Record<string, Paquet> = {
+  maison: { id: "maison", images: [paysage, juliette, papier] },
+  beauxArts: { id: "beaux-arts", images: [ecran, image("poissonnerie-kennedy"), image("exemple")] },
+  verre: { id: "verre", images: [verre, fondMenu, juliette] },
+  marques: { id: "marques", images: [image("longchamp"), image("jonak"), image("bus-palladium"), image("iconic-house")] },
+};
 
 const PERFORATIONS = [
   { x: 23, y: 98 },
@@ -34,8 +48,6 @@ export default function APropos() {
   const racine = useRef<HTMLElement>(null);
   const texte = useRef<HTMLDivElement>(null);
   const entree = useRef<gsap.core.Timeline | null>(null);
-  const souvenir = useRef<gsap.core.Timeline | null>(null);
-  const visible = useRef(false);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -69,21 +81,6 @@ export default function APropos() {
         .from("[data-perforation]", { scale: 0, autoAlpha: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.08 }, 1)
         .from("[data-logo]", { autoAlpha: 0, y: 10, duration: 1, ease: "pose" }, 1.5);
 
-      /* Les trois photos du souvenir. */
-      souvenir.current = gsap
-        .timeline({ paused: true })
-        .set("[data-souvenirs]", { autoAlpha: 1 })
-        .fromTo(
-          "[data-photo]",
-          {
-            autoAlpha: 0,
-            x: (i: number) => [180, 120, -60][i],
-            y: (i: number) => [220, 300, 320][i],
-            rotation: (i: number) => [14, -10, -22][i],
-            scale: 0.82,
-          },
-          { autoAlpha: 1, x: 0, y: 0, rotation: 0, scale: 1, duration: 0.95, ease: "pose", stagger: 0.075 },
-        );
     }, racine);
     return () => ctx.revert();
   }, []);
@@ -116,30 +113,8 @@ export default function APropos() {
     return () => ctx.revert();
   }, []);
 
-  const montrer = (oui: boolean) => {
-    if (visible.current === oui) return;
-    visible.current = oui;
-    const s = souvenir.current;
-    if (!s) return;
-    if (mouvementReduit()) s.progress(oui ? 1 : 0);
-    else if (oui) s.timeScale(1).play();
-    else s.timeScale(1.8).reverse();
-  };
-
-  /* Le souvenir peut être coupé en deux par le passage à la ligne : on
-     écoute donc le texte entier, et on teste l'élément sous le pointeur. */
-  const dansSouvenir = (cible: EventTarget | null) =>
-    cible instanceof Element && cible.closest("[data-souvenir]") !== null;
-
   return (
-    <main
-      ref={racine}
-      className={styles.apropos}
-      onPointerDown={(e) => {
-        // Toucher ailleurs que sur le souvenir range les photos.
-        if (e.pointerType !== "mouse" && visible.current && !dansSouvenir(e.target)) montrer(false);
-      }}
-    >
+    <main ref={racine} className={styles.apropos}>
       <h1 className="sr-only">A propos — Manifeste</h1>
       <Nav fil={[{ titre: "A propos", info: "Manifeste · 01" }]} theme="sombre" />
       <Scene fluide>
@@ -179,31 +154,20 @@ export default function APropos() {
               />
             ))}
 
-            <div
-              ref={texte}
-              className={styles.texte}
-              onPointerOver={(e) => e.pointerType === "mouse" && dansSouvenir(e.target) && montrer(true)}
-              onPointerOut={(e) => e.pointerType === "mouse" && !dansSouvenir(e.relatedTarget) && montrer(false)}
-              onPointerUp={(e) => {
-                // Au doigt (ou au stylet), un toucher montre, un second range.
-                if (e.pointerType !== "mouse" && dansSouvenir(e.target)) montrer(!visible.current);
-              }}
-            >
+            <div ref={texte} className={styles.texte}>
               <p>
                 Je m’appelle Juliette Barrère, et Maison Barrère porte le nom de notre maison de famille, celle où
                 j’ai tous mes souvenirs, et que nous appelions simplement{" "}
-                <span className={styles.souvenir} data-souvenir>
-                  « l’ancienne maison »
-                </span>
-                .
+                <span className={styles.souvenir}>« l’ancienne maison »</span>
+                <Vignette paquet={PAQUETS.maison} label="Photos de l’ancienne maison" />.
               </p>
               <p data-espace>
                 J’ai grandi dans le sud-ouest, entre une mère agricultrice et un père dans le transport. De là me
                 vient le goût du geste concret, de la matière et des choses faites pour durer. J’ai fait mes armes
-                aux Beaux-Arts près de Marseille, avant de me tourner vers le savoir-faire artisanal.
+                aux Beaux-Arts <Vignette paquet={PAQUETS.beauxArts} label="Œuvres" /> près de Marseille, avant de me tourner vers le savoir-faire artisanal.
               </p>
               <p>
-                Je crée du verre et de la vaisselle sur mesure pour des restaurants, des hôtels, des particuliers et
+                Je crée du verre et de la vaisselle <Vignette paquet={PAQUETS.verre} label="Verres" /> sur mesure pour des restaurants, des hôtels, des particuliers et
                 des dîners de marque. Je conçois aussi du mobilier en bois.
               </p>
               <p data-espace>
@@ -213,7 +177,7 @@ export default function APropos() {
               </p>
               <p data-espace>
                 Basée entre Marseille et Barcelone, je collabore avec des marques et des lieux comme Longchamp, Jonak
-                ou Bus Palladium.
+                ou Bus Palladium <Vignette paquet={PAQUETS.marques} label="Collaborations" />.
               </p>
             </div>
 
@@ -223,22 +187,8 @@ export default function APropos() {
           </article>
         </div>
 
-        <div className={styles.souvenirs} data-souvenirs aria-hidden="true">
-          <div className={styles.paysage} data-photo>
-            <Image src={paysage} alt="" fill sizes="400px" quality={90} className={styles.photo} />
-          </div>
-          <div className={styles.papierPhoto} data-photo>
-            <div className={styles.papierIncline}>
-              <Image src={papier} alt="" fill sizes="300px" className={styles.photo} />
-            </div>
-          </div>
-          <div className={styles.juliette} data-photo>
-            <div className={styles.julietteIncline}>
-              <Image src={juliette} alt="" fill sizes="300px" quality={90} className={styles.photo} />
-            </div>
-          </div>
-        </div>
       </Scene>
+      <Paquets paquets={Object.values(PAQUETS)} zone={texte} />
     </main>
   );
 }

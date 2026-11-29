@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
@@ -9,6 +9,7 @@ import Horloge from "@/components/nav/Horloge";
 import carte from "@/assets/carte/carte.jpg";
 import pli from "@/assets/carte/pli.svg";
 import repere from "@/assets/carte/repere.svg";
+import CarteVivante, { type Lieu } from "./CarteVivante";
 import styles from "./carte.module.css";
 
 /* Où nous trouver : une carte routière pliée en trois.
@@ -16,7 +17,12 @@ import styles from "./carte.module.css";
    Elle arrive fermée, à plat sur la table, et se déplie volet après volet —
    les plis gardent leur ombre. Puis les deux ateliers, Marseille et
    Barcelone, tombent sur la carte et se mettent à battre. La carte penche
-   un peu vers la souris, comme tenue à bout de bras. */
+   un peu vers la souris, comme tenue à bout de bras.
+
+   Pendant ce temps, la carte vivante se charge dessous (CarteVivante.tsx).
+   Dès qu'elle est prête et la carte imprimée dépliée, l'une se fond dans
+   l'autre : on peut alors la déplacer, zoomer, demander l'itinéraire. Si
+   elle ne se charge pas, la carte imprimée reste. */
 
 const LARGEUR = 925;
 
@@ -32,11 +38,71 @@ const REPERES = [
   { ville: "Barcelone", x: 499, y: 297 },
 ];
 
+/* Les lieux de la carte vivante. Pour ajouter un lieu (Entre Salas, à
+   Barcelone, dont l'adresse reste à préciser), il suffit d'une entrée de
+   plus ici, avec ses coordonnées. */
+const MARSEILLE: Lieu = {
+  nom: "Marseille",
+  sous: "Atelier Maison Barrere",
+  lat: 43.2965,
+  lng: 5.3698,
+  requete: "Marseille, France",
+  zoom: 11.5,
+};
+const BAR_BRUTAL: Lieu = {
+  nom: "Bar Brutal",
+  sous: "Carrer de la Barra de Ferro, 1 · Barcelone",
+  lat: 41.3848,
+  lng: 2.1812,
+  requete: "Bar Brutal, Carrer de la Barra de Ferro 1, 08003 Barcelona",
+  zoom: 14.5,
+};
+const LIEUX: Lieu[] = [MARSEILLE, BAR_BRUTAL];
+
+/* Les raccourcis sous la carte. */
+const VILLES: { nom: string; lieu: Lieu | null }[] = [
+  { nom: "Vue d’ensemble", lieu: null },
+  { nom: "Marseille", lieu: MARSEILLE },
+  { nom: "Barcelone", lieu: BAR_BRUTAL },
+];
+
+type Poignee = { aller: (l: Lieu | null) => void; redimensionner: () => void; detruire: () => void };
+
 export default function Carte() {
   const racine = useRef<HTMLElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
   const plan = useRef<HTMLDivElement>(null);
   const entree = useRef<gsap.core.Timeline | null>(null);
+  const vivante = useRef<HTMLDivElement>(null);
+  const poignee = useRef<Poignee | null>(null);
+  const etapes = useRef({ depliee: false, prete: false, montree: false });
+  const [active, setActive] = useState<string | null>(null);
+
+  /* La carte vivante se montre quand la carte imprimée est dépliée et
+     qu'elle-même est chargée — dans l'ordre où les deux arrivent. */
+  const montrer = () => {
+    const e = etapes.current;
+    if (!e.depliee || !e.prete || e.montree) return;
+    e.montree = true;
+    const v = vivante.current;
+    const tenue = racine.current?.querySelector("[data-tenue]");
+    if (!v) return;
+    poignee.current?.redimensionner();
+    const tl = gsap.timeline();
+    tl.to(tenue ?? [], { rotationX: 0, rotationY: 0, duration: 0.8, ease: "pose", overwrite: true })
+      .fromTo(v, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "power2.inOut" }, 0.1)
+      .fromTo("[data-lieux]", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "pose" }, 0.6);
+    // Au téléphone, la bande de 925 × 386 est trop basse pour s'y promener :
+    // la carte vivante s'agrandit.
+    if (innerWidth < 768) {
+      tl.to(v, {
+        height: Math.min(innerHeight * 0.62, 560),
+        duration: 1,
+        ease: "bascule",
+        onUpdate: () => poignee.current?.redimensionner(),
+      }, 0.9);
+    }
+  };
 
   /* La carte garde ses proportions et se met à l'échelle de son cadre. */
   useLayoutEffect(() => {
@@ -82,7 +148,11 @@ export default function Carte() {
           { autoAlpha: 0, y: -46, scale: 0.2, duration: 0.9, ease: "back.out(2.4)", stagger: 0.16 },
           2.25,
         )
-        .add(() => racine.current?.setAttribute("data-battement", ""), 3);
+        .add(() => racine.current?.setAttribute("data-battement", ""), 3)
+        .add(() => {
+          etapes.current.depliee = true;
+          montrer();
+        }, 2.6);
     }, racine);
     return () => ctx.revert();
   }, []);
@@ -100,6 +170,8 @@ export default function Carte() {
     const rx = gsap.quickTo(cible, "rotationX", { duration: 1.2, ease: "power3.out" });
     const ry = gsap.quickTo(cible, "rotationY", { duration: 1.2, ease: "power3.out" });
     const bouger = (e: PointerEvent) => {
+      // Une fois la carte vivante là, on la manipule : elle ne penche plus.
+      if (etapes.current.montree) return;
       ry((e.clientX / innerWidth - 0.5) * 9);
       rx(-(e.clientY / innerHeight - 0.5) * 7);
     };
@@ -134,6 +206,7 @@ export default function Carte() {
                         fill
                         sizes="1040px"
                         preload={v.cote === "centre"}
+                        loading="eager"
                       />
                     </div>
                     {v.cote !== "centre" && <div className={styles.ombre} data-ombre={v.cote} />}
@@ -165,6 +238,34 @@ export default function Carte() {
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+
+        <div ref={vivante} className={styles.vivante}>
+          <CarteVivante
+            lieux={LIEUX}
+            poignee={poignee}
+            onPrete={() => {
+              etapes.current.prete = true;
+              montrer();
+            }}
+          />
+          <span className={styles.creases} aria-hidden="true" />
+          <div className={styles.lieux} data-lieux>
+            {VILLES.map(({ nom, lieu }) => (
+              <button
+                key={nom}
+                type="button"
+                className={`${styles.lieu} verre`}
+                aria-pressed={active === (lieu ? nom : null)}
+                onClick={() => {
+                  setActive(lieu ? nom : null);
+                  poignee.current?.aller(lieu);
+                }}
+              >
+                {nom}
+              </button>
+            ))}
           </div>
         </div>
       </div>

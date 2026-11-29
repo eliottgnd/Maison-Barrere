@@ -209,9 +209,83 @@
   translate: -50% 0;
 }
 
+/* --- La carte vivante, posée sur la carte imprimée ------------------ */
+
+.vivante {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 100%;
+  translate: 0 -50%;
+  border-radius: 8px;
+  overflow: hidden;
+  visibility: hidden;
+  background: #f3f1e8;
+  box-shadow: 4px 4px 5px rgba(0, 0, 0, 0.25);
+}
+
+/* Les plis, gardés en souvenir de la carte imprimée. */
+.creases {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(295 / 925 * 100% - 3px),
+      rgba(0, 0, 0, 0.12) calc(295 / 925 * 100%),
+      rgba(255, 255, 255, 0.35) calc(295 / 925 * 100% + 1px),
+      transparent calc(295 / 925 * 100% + 4px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(630 / 925 * 100% - 3px),
+      rgba(0, 0, 0, 0.12) calc(630 / 925 * 100%),
+      rgba(255, 255, 255, 0.35) calc(630 / 925 * 100% + 1px),
+      transparent calc(630 / 925 * 100% + 4px)
+    );
+  mix-blend-mode: multiply;
+}
+
+.lieux {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  visibility: hidden;
+}
+
+.lieu {
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  letter-spacing: -0.4px;
+  color: #000;
+  --teinte: rgba(255, 255, 255, 0.82);
+  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lieu:hover {
+  scale: 1.04;
+}
+
+.lieu[aria-pressed="true"] {
+  --teinte: #000;
+  color: var(--creme);
+}
+
 @media (max-width: 767px) {
   .cadre {
     width: calc(100vw - 32px);
+  }
+
+  .lieux {
+    left: 8px;
+    bottom: 8px;
+    gap: 6px;
   }
 }
 

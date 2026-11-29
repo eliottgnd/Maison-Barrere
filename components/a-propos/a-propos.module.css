@@ -118,12 +118,7 @@
 
 .souvenir {
   color: var(--ardoise);
-  cursor: pointer;
-  transition: color 0.4s ease;
-}
-
-.souvenir:hover {
-  color: #5f6f78;
+  transition: color 0.45s ease;
 }
 
 .logo {
@@ -136,59 +131,21 @@
   pointer-events: none;
 }
 
-/* --- Les photos du souvenir ------------------------------------------- */
+/* --- Un paquet est sorti : le texte s'efface ----------------------- */
 
-.souvenirs {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  visibility: hidden;
+.texte {
+  transition:
+    color 0.45s ease,
+    text-shadow 0.45s ease;
 }
 
-.paysage,
-.papierPhoto,
-.juliette {
-  position: absolute;
-  width: 295px;
-  height: 383px;
-  will-change: transform;
+.texte[data-actif] {
+  color: rgba(0, 0, 0, 0.16);
+  text-shadow: none;
 }
 
-.paysage {
-  left: 735px;
-  top: 291px;
-  width: 400px;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: -11px 9px 200px rgba(0, 0, 0, 0.25);
-}
-
-.papierPhoto {
-  left: 619.68px;
-  top: 409.1px;
-}
-
-.juliette {
-  left: 585.54px;
-  top: 417.65px;
-}
-
-.papierIncline,
-.julietteIncline {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  box-shadow: 10px 4px 200px rgba(0, 0, 0, 0.25);
-}
-
-.papierIncline {
-  rotate: -3.27deg;
-  border-radius: 2px;
-}
-
-.julietteIncline {
-  rotate: -15deg;
-  border-radius: 12px;
+.texte[data-actif] .souvenir {
+  color: rgba(139, 154, 162, 0.3);
 }
 
 /* --- Téléphone : la feuille prend la largeur, le texte reprend le flux -- */
@@ -253,34 +210,5 @@
     left: auto;
     top: auto;
     margin: 56px auto 0;
-  }
-
-  .souvenirs {
-    position: fixed;
-    z-index: 50;
-  }
-
-  .paysage,
-  .papierPhoto,
-  .juliette {
-    left: 50%;
-    top: 50%;
-    width: 58vw;
-    height: auto;
-    aspect-ratio: 295 / 383;
-  }
-
-  .paysage {
-    aspect-ratio: 400 / 383;
-    width: 70vw;
-    margin: -60vw 0 0 -42vw;
-  }
-
-  .papierPhoto {
-    margin: -20vw 0 0 -22vw;
-  }
-
-  .juliette {
-    margin: -14vw 0 0 -36vw;
   }
 }

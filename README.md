@@ -17,6 +17,7 @@ npm run dev
 | `/`                | home, home survol ×2, Menu Anim 1 & 2 |
 | menu (superposé)   | Menu                                  |
 | `/archives`        | Archives                              |
+| `/archives/[slug]` | page projet (hors maquette)           |
 | `/a-propos`        | A Propos, A Propos Survol             |
 | `/ou-nous-trouver` | Où nous trouver                       |
 | `/contact`         | Contact, Contact Ouvert               |
@@ -35,6 +36,25 @@ chaque page.
 - `lib/gsap.ts` — l'enregistrement des greffons GSAP (SplitText, Draggable,
   Inertia, CustomEase) et les courbes `pose` et `bascule`.
 - `assets/` — les images exportées de Figma.
+
+## Carte « Où nous trouver »
+
+La carte imprimée de la maquette se déplie, puis laisse place à une carte
+interactive :
+
+- avec `NEXT_PUBLIC_MAPKIT_TOKEN` (jeton MapKit JS créé dans un compte Apple
+  Developer, domaine autorisé : celui du site), c'est Apple Plans ;
+- sans jeton, MapLibre et les tuiles libres d'OpenFreeMap, sans clé.
+
+Le lien « Itinéraire » des repères ouvre Plans sur les appareils Apple et
+Google Maps ailleurs. Si la carte interactive ne peut pas se charger, la
+carte imprimée reste affichée.
+
+## Textes à compléter
+
+Les pages projets (`components/archives/donnees.ts`, champ `texte`) ont un
+texte provisoire : la maquette ne donne que le nom, l'image et la couleur de
+chaque collaboration.
 
 ## Formulaire de contact
 
