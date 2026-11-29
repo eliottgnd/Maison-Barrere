@@ -141,7 +141,7 @@ export default function APropos() {
       }}
     >
       <h1 className="sr-only">A propos — Manifeste</h1>
-      <Nav page="A propos" theme="sombre" />
+      <Nav fil={[{ titre: "A propos", info: "Manifeste · 01" }]} theme="sombre" />
       <Scene fluide>
         <div className={styles.pile}>
           <div className={styles.dos} data-feuille="dos" data-entree>

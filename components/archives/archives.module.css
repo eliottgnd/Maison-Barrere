@@ -18,11 +18,15 @@
 }
 
 .poignee {
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.figure {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  cursor: grab;
-  touch-action: none;
 }
 
 .poignee:active {
@@ -103,9 +107,12 @@
   }
 
   .poignee {
-    gap: 12px;
-    cursor: default;
+    cursor: pointer;
     touch-action: auto;
+  }
+
+  .figure {
+    gap: 12px;
   }
 
   .tirage {

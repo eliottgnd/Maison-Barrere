@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { decoller } from "@/lib/transition";
 import { gsap, Draggable, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
@@ -19,6 +21,31 @@ import styles from "./archives.module.css";
 export default function Archives() {
   const racine = useRef<HTMLElement>(null);
   const entree = useRef<gsap.core.Timeline | null>(null);
+  const router = useRouter();
+  const parti = useRef(false);
+
+  /* Ouvrir un projet : l'image s'envole (voir lib/transition.ts), les
+     autres tirages quittent la table, puis la page projet prend le relais. */
+  const ouvrirProjet = (lien: HTMLAnchorElement) => {
+    if (parti.current || lien.dataset.glisse) return;
+    parti.current = true;
+    const href = lien.getAttribute("href")!;
+    router.prefetch(href);
+    const tirage = lien.querySelector<HTMLElement>("[data-tirage]");
+    if (!tirage || mouvementReduit()) {
+      router.push(href);
+      return;
+    }
+    decoller(tirage);
+    const carte = lien.closest("[data-carte]");
+    const autres = gsap.utils.toArray<HTMLElement>("[data-carte]").filter((c) => c !== carte);
+    gsap
+      .timeline({ onComplete: () => router.push(href) })
+      .set(tirage, { autoAlpha: 0 })
+      .to(lien.querySelector("[data-legende]"), { autoAlpha: 0, y: 8, duration: 0.3, ease: "power2.in" }, 0)
+      .to(autres, { autoAlpha: 0, y: 24, duration: 0.4, ease: "power2.in", stagger: { each: 0.03, from: "random" } }, 0)
+      .to("nav[aria-label='Navigation'] [data-info]", { autoAlpha: 0, duration: 0.2 }, 0);
+  };
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -76,12 +103,19 @@ export default function Archives() {
           bounds: table,
           edgeResistance: 0.75,
           zIndexBoost: false,
+          minimumMovement: 4,
+          onDragStart() {
+            // Un glisser n'est pas un clic : le lien ne s'ouvre pas au lâcher.
+            (this.target as HTMLElement).dataset.glisse = "1";
+          },
+          onRelease() {
+            const cible = this.target as HTMLElement;
+            gsap.to(cible, { scale: 1, duration: 0.6, ease: "pose" });
+            setTimeout(() => delete cible.dataset.glisse, 60);
+          },
           onPress() {
             carte.style.zIndex = String(++z);
             gsap.to(carte.querySelector("[data-poignee]"), { scale: 1.04, rotation: gsap.utils.random(-3, 3), duration: 0.4, ease: "pose" });
-          },
-          onRelease() {
-            gsap.to(carte.querySelector("[data-poignee]"), { scale: 1, duration: 0.6, ease: "pose" });
           },
         })[0],
       );
@@ -114,7 +148,7 @@ export default function Archives() {
   return (
     <main ref={racine} className={styles.archives}>
       <h1 className="sr-only">Archives</h1>
-      <Nav page="Archives" />
+      <Nav fil={[{ titre: "Archives", info: `${String(ARCHIVES.length).padStart(2, "0")} projets` }]} />
       <Scene fluide>
         <ul className={styles.table} data-table>
           {ARCHIVES.map((a) => (
@@ -127,27 +161,38 @@ export default function Archives() {
               data-profondeur={a.profondeur}
             >
               <div className={styles.parallaxe} data-parallaxe>
-                <figure className={styles.poignee} data-poignee>
-                  <div className={styles.tirage} data-tirage>
-                    <Image
-                      src={a.image}
-                      alt={a.nom.join(" ")}
-                      fill
-                      sizes="(max-width: 767px) 50vw, 280px"
-                      quality={90}
-                      className={styles.image}
-                      draggable={false}
-                    />
-                  </div>
-                  <figcaption className={styles.legende} data-legende>
-                    <span className={styles.pastille} style={{ background: a.couleur }} aria-hidden="true" />
-                    <span className={styles.nom}>
-                      {a.nom.map((ligne) => (
-                        <span key={ligne}>{ligne}</span>
-                      ))}
-                    </span>
-                  </figcaption>
-                </figure>
+                <a
+                  href={`/archives/${a.slug}`}
+                  className={styles.poignee}
+                  data-poignee
+                  draggable={false}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    ouvrirProjet(e.currentTarget);
+                  }}
+                >
+                  <figure className={styles.figure}>
+                    <div className={styles.tirage} data-tirage>
+                      <Image
+                        src={a.image}
+                        alt={a.nom.join(" ")}
+                        fill
+                        sizes="(max-width: 767px) 50vw, 280px"
+                        quality={90}
+                        className={styles.image}
+                        draggable={false}
+                      />
+                    </div>
+                    <figcaption className={styles.legende} data-legende>
+                      <span className={styles.pastille} style={{ background: a.couleur }} aria-hidden="true" />
+                      <span className={styles.nom}>
+                        {a.nom.map((ligne) => (
+                          <span key={ligne}>{ligne}</span>
+                        ))}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </a>
               </div>
             </li>
           ))}

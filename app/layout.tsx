@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import MenuProvider from "@/components/menu/MenuProvider";
 import Menu from "@/components/menu/Menu";
+import Verre from "@/components/verre/Verre";
 
 export const metadata: Metadata = {
   title: {
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: AMORCE }} />
+        <Verre />
         <MenuProvider>
           {children}
           <Menu />

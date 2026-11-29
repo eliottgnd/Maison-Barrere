@@ -32,6 +32,7 @@
 }
 
 .titre {
+  perspective: 500px;
   font-size: 36px;
   letter-spacing: -1.44px;
   color: var(--encre);
@@ -41,6 +42,35 @@
   font-size: 16px;
   letter-spacing: -0.64px;
   color: var(--ardoise);
+}
+
+/* Le trait sur lequel le nom se pose à l'arrivée. */
+.trait {
+  grid-area: 1 / 1;
+  align-self: center;
+  width: 240px;
+  height: 1px;
+  margin-top: 46px;
+  background: rgba(11, 11, 11, 0.25);
+  transform: scaleX(0);
+}
+
+/* Les mentions des coins. */
+.coin {
+  position: absolute;
+  bottom: 20px;
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+}
+
+.coinGauche {
+  left: 20px;
+}
+
+.coinDroit {
+  right: 20px;
 }
 
 /* L'intro, posée par-dessus, invisible tant qu'on n'a pas cliqué. */

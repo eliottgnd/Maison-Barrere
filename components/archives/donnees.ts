@@ -10,6 +10,7 @@ import exemple from "@/assets/archives/exemple.jpg";
    pastille de couleur de la maquette. `profondeur` règle la parallaxe : plus
    elle est grande, plus la carte suit la souris. */
 export type Archive = {
+  slug: string;
   nom: string[];
   image: StaticImageData;
   couleur: string;
@@ -17,14 +18,58 @@ export type Archive = {
   y: number;
   largeur: number;
   profondeur: number;
+  /** Le texte de la page projet. À compléter par l'atelier : la maquette
+      ne donne que le nom, l'image et la couleur de chaque collaboration. */
+  texte: string;
 };
 
 export const ARCHIVES: Archive[] = [
-  { nom: ["Jonak"], image: jonak, couleur: "#d385b6", x: 178, y: 223, largeur: 137, profondeur: 0.6 },
-  { nom: ["Longchamp"], image: longchamp, couleur: "#dcd8d3", x: 335, y: 427, largeur: 138, profondeur: 1 },
-  { nom: ["Bus Palladium"], image: busPalladium, couleur: "#995533", x: 493, y: 223, largeur: 138, profondeur: 0.75 },
-  { nom: ["Iconic House"], image: iconicHouse, couleur: "#124a82", x: 650, y: 427, largeur: 138, profondeur: 0.9 },
   {
+    slug: "jonak",
+    nom: ["Jonak"],
+    image: jonak,
+    couleur: "#d385b6",
+    x: 178,
+    y: 223,
+    largeur: 137,
+    profondeur: 0.6,
+    texte: "Une collaboration avec Jonak. Le texte de ce projet reste à écrire : les pièces, le lieu, l’histoire de la rencontre.",
+  },
+  {
+    slug: "longchamp",
+    nom: ["Longchamp"],
+    image: longchamp,
+    couleur: "#dcd8d3",
+    x: 335,
+    y: 427,
+    largeur: 138,
+    profondeur: 1,
+    texte: "Une collaboration avec Longchamp. Le texte de ce projet reste à écrire : les pièces, le lieu, l’histoire de la rencontre.",
+  },
+  {
+    slug: "bus-palladium",
+    nom: ["Bus Palladium"],
+    image: busPalladium,
+    couleur: "#995533",
+    x: 493,
+    y: 223,
+    largeur: 138,
+    profondeur: 0.75,
+    texte: "Une collaboration avec le Bus Palladium. Le texte de ce projet reste à écrire : les pièces, le lieu, l’histoire de la rencontre.",
+  },
+  {
+    slug: "iconic-house",
+    nom: ["Iconic House"],
+    image: iconicHouse,
+    couleur: "#124a82",
+    x: 650,
+    y: 427,
+    largeur: 138,
+    profondeur: 0.9,
+    texte: "Une collaboration avec Iconic House. Le texte de ce projet reste à écrire : les pièces, le lieu, l’histoire de la rencontre.",
+  },
+  {
+    slug: "poissonnerie-kennedy",
     nom: ["Poissonnerie", "Kennedy"],
     image: poissonnerie,
     couleur: "#c81734",
@@ -32,6 +77,21 @@ export const ARCHIVES: Archive[] = [
     y: 223,
     largeur: 138,
     profondeur: 0.7,
+    texte: "Une collaboration avec la Poissonnerie Kennedy. Le texte de ce projet reste à écrire : les pièces, le lieu, l’histoire de la rencontre.",
   },
-  { nom: ["Exemple"], image: exemple, couleur: "#780011", x: 1123, y: 20, largeur: 138, profondeur: 0.45 },
+  {
+    slug: "exemple",
+    nom: ["Exemple"],
+    image: exemple,
+    couleur: "#780011",
+    x: 1123,
+    y: 20,
+    largeur: 138,
+    profondeur: 0.45,
+    texte: "Un emplacement pour une prochaine collaboration.",
+  },
 ];
+
+export function archive(slug: string): Archive | undefined {
+  return ARCHIVES.find((a) => a.slug === slug);
+}

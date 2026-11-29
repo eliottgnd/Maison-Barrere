@@ -10,14 +10,28 @@ import Fleche from "./Fleche";
 import fond from "@/assets/menu/fond.jpg";
 import styles from "./menu.module.css";
 
-/* Le menu : une photo floutée et quatre cartes de verre.
+/* Le menu : une photo floutée et quatre plaques de verre.
 
-   Il ne se démonte jamais — il est posé une fois sous la mise en page et
-   attend, invisible et inerte. Garder le même DOM permet d'animer
-   l'ouverture comme la fermeture sans attendre un montage, et de préparer
-   les pages pendant qu'il est à l'écran. */
+   Il naît de ce qui l'a ouvert. Depuis une page, il se déploie à partir
+   de la puce « Menu » — le rectangle de la puce s'agrandit jusqu'aux bords
+   de l'écran — et s'y replie si on le referme. Au bout de l'intro, il
+   s'ouvre depuis le tirage central, comme si l'on entrait dans la photo.
+
+   Il ne se démonte jamais : posé une fois sous la mise en page, il attend,
+   invisible et inerte. */
+
+/** Le rectangle `r` exprimé en `inset()` pour clip-path. */
+function decoupe(r: DOMRect | null, arrondi = 4): string {
+  if (!r) return `inset(4% 37% 4% 37% round 6px)`;
+  const b = innerHeight - r.bottom;
+  const d = innerWidth - r.right;
+  return `inset(${r.top}px ${d}px ${b}px ${r.left}px round ${arrondi}px)`;
+}
+
+const PLEIN = "inset(0px 0px 0px 0px round 0px)";
+
 export default function Menu() {
-  const { ouvert, origine, destination, fermer, naviguer } = useMenu();
+  const { ouvert, origine, destination, depuis, fermer, naviguer } = useMenu();
   const router = useRouter();
   const chemin = usePathname();
   const racine = useRef<HTMLDivElement>(null);
@@ -25,8 +39,9 @@ export default function Menu() {
   const cartes = useRef<HTMLAnchorElement[]>([]);
   const dejaOuvert = useRef(false);
   const retourFocus = useRef<HTMLElement | null>(null);
+  const depuisRef = useRef<DOMRect | null>(null);
+  const destinationRef = useRef<string | null>(null);
 
-  /* État de repos : caché, cartes en bas. */
   useLayoutEffect(() => {
     gsap.set(racine.current, { autoAlpha: 0 });
   }, []);
@@ -36,34 +51,31 @@ export default function Menu() {
     const el = racine.current;
     if (!el) return;
     const items = cartes.current.filter(Boolean);
+    const pied = el.querySelectorAll("[data-pied]");
     const reduit = mouvementReduit();
 
     if (ouvert) {
       dejaOuvert.current = true;
+      depuisRef.current = depuis;
       retourFocus.current = document.activeElement as HTMLElement | null;
       document.documentElement.style.overflow = "hidden";
       for (const p of PAGES) router.prefetch(p.href);
 
       const tl = gsap.timeline();
       if (reduit) {
-        tl.set(el, { autoAlpha: 1 }).set(items, { autoAlpha: 1, y: 0, scale: 1, rotationX: 0 });
+        tl.set(el, { autoAlpha: 1, clipPath: PLEIN }).set([...items, ...pied], { autoAlpha: 1, y: 0, scale: 1, rotationX: 0 });
       } else {
-        // Depuis l'intro, le fond blanchi de l'accueil se dissout dans la
-        // photo ; depuis une page, la photo arrive de plus près.
-        const depuisIntro = origine === "intro";
-        tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: depuisIntro ? 0.9 : 0.55, ease: "power2.out" })
-          .fromTo(
-            photo.current,
-            { scale: depuisIntro ? 1.04 : 1.14 },
-            { scale: 1, duration: 1.6, ease: "pose" },
-            0,
-          )
+        const depart = decoupe(depuis, origine === "intro" ? 0 : 4);
+        tl.set(el, { autoAlpha: 1 })
+          .fromTo(el, { clipPath: depart }, { clipPath: PLEIN, duration: origine === "intro" ? 1.25 : 1, ease: "bascule" })
+          .fromTo(photo.current, { scale: 1.22 }, { scale: 1, duration: 1.7, ease: "pose" }, 0)
           .fromTo(
             items,
             { autoAlpha: 0, y: 70, scale: 1, rotationX: -32, transformOrigin: "50% 100%" },
             { autoAlpha: 1, y: 0, rotationX: 0, duration: 1.15, ease: "pose", stagger: 0.075 },
-            depuisIntro ? 0.35 : 0.12,
-          );
+            0.4,
+          )
+          .fromTo(pied, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "pose" }, 0.85);
       }
       tl.add(() => items[0]?.focus({ preventScroll: true }), "-=0.6");
       return () => {
@@ -73,26 +85,34 @@ export default function Menu() {
 
     if (!dejaOuvert.current) return;
     document.documentElement.style.removeProperty("overflow");
-    const tl = gsap.timeline();
+    const tl = gsap.timeline({ onComplete: () => gsap.set(el, { clipPath: PLEIN }) });
     if (reduit) {
       tl.set(el, { autoAlpha: 0 });
+    } else if (depuisRef.current && !destinationRef.current) {
+      // Refermé sans choisir : il se replie dans la puce.
+      tl.to([...items, ...pied], { autoAlpha: 0, y: -16, duration: 0.3, ease: "power2.in", stagger: { each: 0.03, from: "end" } })
+        .to(el, { clipPath: decoupe(depuisRef.current), duration: 0.75, ease: "bascule" }, 0.12)
+        .to(photo.current, { scale: 1.15, duration: 0.75, ease: "bascule" }, 0.12)
+        .set(el, { autoAlpha: 0 });
     } else {
-      tl.to(items, { autoAlpha: 0, y: -24, duration: 0.35, ease: "power2.in", stagger: { each: 0.04, from: "end" } })
+      tl.to([...items, ...pied], { autoAlpha: 0, y: -24, duration: 0.35, ease: "power2.in", stagger: { each: 0.04, from: "end" } })
         .to(el, { autoAlpha: 0, duration: 0.6, ease: "power2.inOut" }, 0.1)
         .to(photo.current, { scale: 1.06, duration: 0.7, ease: "power2.in" }, 0);
     }
+    destinationRef.current = null;
     const f = retourFocus.current;
     if (f && document.contains(f)) f.focus({ preventScroll: true });
     return () => {
       tl.kill();
     };
-  }, [ouvert, origine, router]);
+  }, [ouvert, origine, depuis, router]);
 
   /* Une pièce a été choisie : sa carte reste et s'efface en dernier, les
      autres partent d'abord. Puis la navigation part ; le retrait du fond se
-     joue quand la nouvelle page est montée (voir l'effet ci-dessus). */
+     joue quand la nouvelle page est montée. */
   useEffect(() => {
     if (!destination) return;
+    destinationRef.current = destination;
     const items = cartes.current.filter(Boolean);
     const choisie = items.find((c) => c.getAttribute("href") === destination);
     const autres = items.filter((c) => c !== choisie);
@@ -148,20 +168,35 @@ export default function Menu() {
               if (el) cartes.current[i] = el;
             }}
             href={p.href}
-            className={styles.carte}
-            aria-current={chemin === p.href ? "page" : undefined}
+            className={`${styles.carte} verre`}
+            aria-current={chemin === p.href || chemin.startsWith(`${p.href}/`) ? "page" : undefined}
             onClick={(e) => {
               e.preventDefault();
               naviguer(p.href);
             }}
           >
-            <span className={styles.titre}>{p.titre}</span>
-            <span className={styles.fleche} aria-hidden="true">
-              <Fleche />
+            <span className={styles.haut}>
+              <span className={styles.titre}>{p.titre}</span>
+              <span className={styles.fleche} aria-hidden="true">
+                <Fleche />
+              </span>
+            </span>
+            <span className={styles.bas}>
+              <span className={styles.info}>{p.info}</span>
+              <span className={styles.numero} aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
             </span>
           </a>
         ))}
       </nav>
+
+      <div className={styles.pied} data-pied>
+        <span>Maison Barrere</span>
+        <a href="https://instagram.com/maison_barrere" target="_blank" rel="noreferrer" className={styles.insta}>
+          Instagram ↗
+        </a>
+      </div>
     </div>
   );
 }

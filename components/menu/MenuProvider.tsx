@@ -21,7 +21,9 @@ type Etat = {
   origine: Origine;
   /** La pièce choisie, le temps que la navigation aboutisse. */
   destination: string | null;
-  ouvrir: (origine?: Origine) => void;
+  /** Le rectangle de la puce qui a ouvert le menu : il naît d'elle. */
+  depuis: DOMRect | null;
+  ouvrir: (origine?: Origine, depuis?: DOMRect | null) => void;
   fermer: () => void;
   naviguer: (href: string) => void;
 };
@@ -40,10 +42,12 @@ export default function MenuProvider({ children }: { children: React.ReactNode }
   const [ouvert, setOuvert] = useState(false);
   const [origine, setOrigine] = useState<Origine>("page");
   const [destination, setDestination] = useState<string | null>(null);
+  const [depuis, setDepuis] = useState<DOMRect | null>(null);
   const cheminRef = useRef(chemin);
 
-  const ouvrir = useCallback((o: Origine = "page") => {
+  const ouvrir = useCallback((o: Origine = "page", r: DOMRect | null = null) => {
     setOrigine(o);
+    setDepuis(r);
     setDestination(null);
     setOuvert(true);
   }, []);
@@ -87,8 +91,8 @@ export default function MenuProvider({ children }: { children: React.ReactNode }
   }, [chemin]);
 
   const valeur = useMemo(
-    () => ({ ouvert, origine, destination, ouvrir, fermer, naviguer }),
-    [ouvert, origine, destination, ouvrir, fermer, naviguer],
+    () => ({ ouvert, origine, destination, depuis, ouvrir, fermer, naviguer }),
+    [ouvert, origine, destination, depuis, ouvrir, fermer, naviguer],
   );
 
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
+import Horloge from "@/components/nav/Horloge";
 import carte from "@/assets/carte/carte.jpg";
 import pli from "@/assets/carte/pli.svg";
 import repere from "@/assets/carte/repere.svg";
@@ -112,7 +113,7 @@ export default function Carte() {
   return (
     <main ref={racine} className={styles.page}>
       <h1 className="sr-only">Où nous trouver</h1>
-      <Nav page="Où nous trouver" />
+      <Nav fil={[{ titre: "Où nous trouver", info: <Horloge /> }]} />
 
       <div ref={cadre} className={styles.cadre}>
         <div ref={plan} className={styles.plan}>
