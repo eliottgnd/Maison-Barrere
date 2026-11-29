@@ -326,7 +326,72 @@
   color: var(--creme);
 }
 
+/* Le logo embossé au dos : de la couleur du papier, une lumière au-dessus
+   des lettres et une ombre au-dessous, comme pressé dans la feuille. */
+.logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230px;
+  translate: -50% -50%;
+  overflow: visible;
+  fill: #efebe2;
+  filter: drop-shadow(-0.8px -0.8px 0 rgba(255, 255, 255, 0.95)) drop-shadow(1px 1.2px 0.7px rgba(70, 55, 30, 0.42))
+    drop-shadow(0 0 1.5px rgba(70, 55, 30, 0.08));
+}
+
+.page[data-pliee] .inclinaison {
+  cursor: pointer;
+}
+
+/* Replier / déplier : une puce de verre sous la carte. */
+.replier {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  translate: -50% 0;
+  z-index: 5;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  letter-spacing: -0.4px;
+  color: #000;
+  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.replier:hover:not(:disabled) {
+  scale: 1.04;
+}
+
+.replier:disabled {
+  cursor: default;
+}
+
+.replierLibelle {
+  display: grid;
+  overflow: hidden;
+}
+
+.replierLibelle > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  translate: 0 110%;
+  transition: translate 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.replierLibelle > span[data-actif] {
+  translate: 0 0;
+}
+
+.replierLibelle > span:first-child:not([data-actif]) {
+  translate: 0 -110%;
+}
+
 @media (max-width: 767px) {
+  .replier {
+    bottom: 20px;
+  }
+
   .cadre {
     width: calc(100vw - 32px);
   }

@@ -8,6 +8,7 @@ import Nav from "@/components/nav/Nav";
 import carte from "@/assets/carte/carte.jpg";
 import pli from "@/assets/carte/pli.svg";
 import repere from "@/assets/carte/repere.svg";
+import { BARRERE, LOGO_HAUTEUR, LOGO_LARGEUR, MAISON, SIGNATURE } from "@/lib/logo";
 import CarteVivante, { type Lieu, type Poignee } from "./CarteVivante";
 import styles from "./carte.module.css";
 
@@ -78,6 +79,11 @@ export default function Carte() {
   const poignee = useRef<Poignee | null>(null);
   const etapes = useRef({ depliee: false, prete: false, montree: false });
   const [active, setActive] = useState<string | null>(null);
+  /* « pliee » : la carte est refermée, on voit son dos. « libre » : le
+     bouton répond (pas pendant un geste). */
+  const [pliee, setPliee] = useState(false);
+  const [libre, setLibre] = useState(false);
+  const geste = useRef<gsap.core.Timeline | null>(null);
 
   /* La carte vivante se montre quand la carte imprimée est dépliée et
      qu'elle-même est chargée, dans l'ordre où les deux arrivent. */
@@ -112,6 +118,77 @@ export default function Carte() {
     }
   };
 
+  /* Replier : la carte vivante s'efface, la carte imprimée reparaît, les
+     repères s'envolent, puis les volets se rabattent l'un sur l'autre,
+     celui de droite par-dessus. Reste son dos, le logo embossé. */
+  const replier = () => {
+    const c = cadre.current;
+    const r = racine.current;
+    if (!c || !r) return;
+    geste.current?.kill();
+    setPliee(true);
+    setLibre(false);
+    const d = mouvementReduit() ? 0 : 1;
+    const tl = gsap.timeline({ defaults: { ease: "bascule" }, onComplete: () => setLibre(true) });
+    tl.to("[data-lieux]", { autoAlpha: 0, y: 8, duration: 0.3 * d, ease: "power2.in" }, 0)
+      .set(plan.current, { autoAlpha: 1 }, 0)
+      .to(vivante.current, { autoAlpha: 0, duration: 0.6 * d, ease: "power2.inOut" }, 0.1)
+      .add(() => r.removeAttribute("data-battement"), 0.1)
+      .to("[data-repere]", { autoAlpha: 0, y: -30, scale: 0.3, duration: 0.45 * d, ease: "power2.in", stagger: 0.08 * d }, 0.5)
+      .to("[data-pli]", { autoAlpha: 0, duration: 0.4 * d }, 0.6)
+      .to("[data-volet='gauche']", { rotationY: 180, z: 1, duration: 1.1 * d }, 0.8)
+      .to("[data-ombre='gauche']", { opacity: 0.6, duration: 1.1 * d }, 0.8)
+      .to("[data-volet='droite']", { rotationY: -180, z: 3, duration: 1.1 * d }, 1.15)
+      .to("[data-ombre='droite']", { opacity: 0.6, duration: 1.1 * d }, 1.15);
+    // Au téléphone, le cadre avait grandi pour la carte vivante.
+    if (innerWidth < 768 && etapes.current.montree) {
+      tl.to(c, { height: (c.clientWidth * 386) / LARGEUR, duration: 0.8 * d }, 0.4);
+    }
+    geste.current = tl;
+  };
+
+  /* Déplier : le chemin inverse, et la carte vivante revient si elle
+     avait pu se charger. */
+  const deplier = () => {
+    const c = cadre.current;
+    const r = racine.current;
+    if (!c || !r) return;
+    geste.current?.kill();
+    setPliee(false);
+    setLibre(false);
+    const d = mouvementReduit() ? 0 : 1;
+    const vive = etapes.current.montree;
+    const tl = gsap.timeline({ defaults: { ease: "bascule" }, onComplete: () => setLibre(true) });
+    tl.to("[data-volet='droite']", { rotationY: 0, z: 0, duration: 1.1 * d }, 0)
+      .to("[data-ombre='droite']", { opacity: 0, duration: 1.1 * d }, 0)
+      .to("[data-volet='gauche']", { rotationY: 0, z: 0, duration: 1.1 * d }, 0.35)
+      .to("[data-ombre='gauche']", { opacity: 0, duration: 1.1 * d }, 0.35)
+      .to("[data-pli]", { autoAlpha: 1, duration: 0.6 * d, ease: "power1.out" }, 1.2)
+      .to("[data-repere]", { autoAlpha: 1, y: 0, scale: 1, duration: 0.8 * d, ease: "back.out(2.4)", stagger: 0.12 * d }, 1.3)
+      .add(() => r.setAttribute("data-battement", ""), 1.7);
+    if (vive) {
+      if (innerWidth < 768) {
+        tl.to(c, { height: Math.min(innerHeight * 0.62, 560), duration: 1 * d, onComplete: () => poignee.current?.redimensionner() }, 1.6);
+      }
+      tl.to(vivante.current, { autoAlpha: 1, duration: 0.8 * d, ease: "power2.inOut" }, 1.9)
+        .set(plan.current, { autoAlpha: 0 }, 2.7)
+        .to("[data-lieux]", { autoAlpha: 1, y: 0, duration: 0.7 * d, ease: "pose" }, 2.2);
+    }
+    geste.current = tl;
+  };
+
+  /* Le bouton paraît quand la carte est posée. */
+  useLayoutEffect(() => {
+    const b = racine.current?.querySelector("[data-replier]") ?? null;
+    gsap.set(b, { autoAlpha: 0, y: 10 });
+    const montrerBouton = () => {
+      gsap.to(b, { autoAlpha: 1, y: 0, duration: 0.8, ease: "pose" });
+      setLibre(true);
+    };
+    addEventListener("maison:carte-posee", montrerBouton);
+    return () => removeEventListener("maison:carte-posee", montrerBouton);
+  }, []);
+
   /* La carte garde ses proportions et se met à l'échelle de son cadre. */
   useLayoutEffect(() => {
     const c = cadre.current;
@@ -136,8 +213,8 @@ export default function Carte() {
           { autoAlpha: 0, y: 140, rotationX: 58, rotationZ: -6, scale: 0.86 },
           { autoAlpha: 1, y: 0, rotationX: 0, rotationZ: 0, scale: 1, duration: 1.5, ease: "pose" },
         )
-        .fromTo("[data-volet='gauche']", { rotationY: 178 }, { rotationY: 0, duration: 1.3, ease: "bascule" }, 0.75)
-        .fromTo("[data-volet='droite']", { rotationY: -176 }, { rotationY: 0, duration: 1.3, ease: "bascule" }, 1.1)
+        .fromTo("[data-volet='gauche']", { rotationY: 180, z: 1 }, { rotationY: 0, z: 0, duration: 1.3, ease: "bascule" }, 0.75)
+        .fromTo("[data-volet='droite']", { rotationY: -180, z: 3 }, { rotationY: 0, z: 0, duration: 1.3, ease: "bascule" }, 1.1)
         .fromTo("[data-ombre='gauche']", { opacity: 0.6 }, { opacity: 0, duration: 1.3, ease: "bascule" }, 0.75)
         .fromTo("[data-ombre='droite']", { opacity: 0.6 }, { opacity: 0, duration: 1.3, ease: "bascule" }, 1.1)
         .from("[data-pli]", { autoAlpha: 0, duration: 0.8, ease: "power1.out" }, 2.1)
@@ -212,7 +289,7 @@ export default function Carte() {
   }, []);
 
   return (
-    <main ref={racine} className={styles.page}>
+    <main ref={racine} className={styles.page} data-pliee={pliee || undefined}>
       <h1 className="sr-only">Où nous trouver</h1>
       <Nav fil={[{ titre: "Où nous trouver" }]} />
 
@@ -221,7 +298,12 @@ export default function Carte() {
         <div ref={cadre} className={styles.cadre}>
           <div ref={plan} className={styles.plan}>
             <div className={styles.tenue} data-tenue>
-              <div className={styles.inclinaison} data-inclinaison data-entree>
+              <div
+                className={styles.inclinaison}
+                data-inclinaison
+                data-entree
+                onClick={() => pliee && libre && deplier()}
+              >
                 {VOLETS.map((v) => (
                   <div
                     key={v.cote}
@@ -244,7 +326,24 @@ export default function Carte() {
                       </div>
                       {v.cote !== "centre" && <div className={styles.ombre} data-ombre={v.cote} />}
                     </div>
-                    {v.cote !== "centre" && <div className={styles.verso} />}
+                    {v.cote === "gauche" && <div className={styles.verso} />}
+                    {/* Le dos du volet de droite : c'est lui qui recouvre la
+                        carte pliée, la couverture, avec le logo embossé. */}
+                    {v.cote === "droite" && (
+                      <div className={styles.verso}>
+                        <svg
+                          className={styles.logo}
+                          viewBox={`0 0 ${LOGO_LARGEUR} ${LOGO_HAUTEUR}`}
+                          role="img"
+                          aria-label="Maison Barrere"
+                          data-logo
+                        >
+                          <path d={MAISON} />
+                          <path d={BARRERE} />
+                          <path d={SIGNATURE} />
+                        </svg>
+                      </div>
+                    )}
                   </div>
                 ))}
 
@@ -308,6 +407,21 @@ export default function Carte() {
           </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        className={`${styles.replier} verre`}
+        data-replier
+        data-teinte="fume"
+        disabled={!libre}
+        aria-pressed={pliee}
+        onClick={() => (pliee ? deplier() : replier())}
+      >
+        <span className={styles.replierLibelle}>
+          <span data-actif={!pliee || undefined}>Replier la carte</span>
+          <span data-actif={pliee || undefined}>Déplier la carte</span>
+        </span>
+      </button>
     </main>
   );
 }
