@@ -20,20 +20,29 @@ import styles from "./paquets.module.css";
 
 export type Paquet = { id: string; images: StaticImageData[] };
 
-const L = 210;
-const H = 150;
+const L = 250;
+const H = 172;
 
 /** La place de la k-ième carte dans le paquet. */
 function place(k: number) {
   return {
-    x: k * 9,
-    y: -k * 7,
-    rotation: [-3, 4, -6, 7, -2][k % 5],
-    scale: 1 - k * 0.045,
+    x: k * 14,
+    y: -k * 10,
+    rotation: [-2, 5, -7, 8, -3][k % 5],
+    scale: 1 - k * 0.05,
   };
 }
 
-export default function Paquets({ paquets, zone }: { paquets: Paquet[]; zone: React.RefObject<HTMLElement | null> }) {
+export default function Paquets({
+  paquets,
+  zone,
+  lignes,
+}: {
+  paquets: Paquet[];
+  zone: React.RefObject<HTMLElement | null>;
+  /** Le sélecteur des lignes du texte, qui s'effacent en vague. */
+  lignes?: string;
+}) {
   const couche = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -52,10 +61,23 @@ export default function Paquets({ paquets, zone }: { paquets: Paquet[]; zone: Re
       minuterie: number;
       sx: (v: number) => void;
       sy: (v: number) => void;
+      sr: (v: number) => void;
       decalage: number;
     };
     let actif: Actif | null = null;
     let tenu = false;
+    let dernierX = 0;
+
+    /* La vague : chaque ligne s'efface (ou revient) avec un retard qui
+       grandit avec sa distance à la vignette touchée. */
+    const vague = (depuis: HTMLElement) => {
+      if (!lignes) return;
+      const cy = depuis.getBoundingClientRect().top;
+      for (const l of z.querySelectorAll<HTMLElement>(lignes)) {
+        const dy = Math.abs(l.getBoundingClientRect().top - cy);
+        l.style.transitionDelay = reduit ? "0ms" : `${Math.min(dy * 0.9, 380)}ms`;
+      }
+    };
 
     /* Le paquet reste entier dans la fenêtre. */
     const borneX = (x: number) => gsap.utils.clamp(L / 2 + 12, innerWidth - L / 2 - 24, x);
@@ -106,9 +128,11 @@ export default function Paquets({ paquets, zone }: { paquets: Paquet[]; zone: Re
         minuterie: 0,
         sx: gsap.quickTo(groupe, "x", { duration: d(0.55), ease: "power3.out" }),
         sy: gsap.quickTo(groupe, "y", { duration: d(0.55), ease: "power3.out" }),
+        sr: gsap.quickTo(groupe, "rotation", { duration: d(0.7), ease: "power3.out" }),
         decalage,
       };
       actif = a;
+      vague(vignette);
       z.dataset.actif = "";
       vignette.dataset.allumee = "";
 
@@ -132,12 +156,14 @@ export default function Paquets({ paquets, zone }: { paquets: Paquet[]; zone: Re
       if (!a) return;
       actif = null;
       clearInterval(a.minuterie);
+      vague(a.vignette);
       delete z!.dataset.actif;
       delete a.vignette.dataset.allumee;
       const r = a.vignette.getBoundingClientRect();
       const gx = Number(gsap.getProperty(a.groupe, "x"));
       const gy = Number(gsap.getProperty(a.groupe, "y"));
       gsap.killTweensOf(a.groupe);
+      gsap.to(a.groupe, { rotation: 0, duration: d(0.4), ease: "power2.out" });
       a.cartes.forEach((carte) => {
         gsap.to(carte, {
           x: r.left + r.width / 2 - gx,
@@ -175,9 +201,13 @@ export default function Paquets({ paquets, zone }: { paquets: Paquet[]; zone: Re
       activer(v, e.clientX, e.clientY, e.pointerType !== "mouse");
     };
     const bouger = (e: PointerEvent) => {
+      const vx = e.clientX - dernierX;
+      dernierX = e.clientX;
       if (!actif) return;
       actif.sx(borneX(e.clientX));
       actif.sy(borneY(e.clientY + actif.decalage));
+      // Le paquet penche dans le sens du geste, comme tenu à la main.
+      actif.sr(gsap.utils.clamp(-14, 14, vx * 0.6));
     };
     const lacher = (e: PointerEvent) => {
       if (!tenu) return;
@@ -202,7 +232,7 @@ export default function Paquets({ paquets, zone }: { paquets: Paquet[]; zone: Re
       removeEventListener("pointerup", lacher);
       removeEventListener("pointercancel", lacher);
     };
-  }, [zone]);
+  }, [zone, lignes]);
 
   return (
     <div ref={couche} className={styles.couche} aria-hidden="true">

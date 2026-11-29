@@ -2,13 +2,81 @@
   position: relative;
   min-height: 100dvh;
   overflow: hidden;
-  background: #fff;
+  background: var(--creme);
 }
 
-.fond {
+/* Le tirage : la fumée dans une marge de papier blanc, posée de biais. */
+.tirage {
   position: absolute;
-  inset: -14px;
-  filter: blur(5px);
+  top: 50%;
+  left: 50%;
+  width: min(62vw, 760px);
+  margin: 0;
+  padding: 14px 14px 0;
+  translate: -50% -50%;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 30px 60px -30px rgba(0, 0, 0, 0.45);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.7s ease;
+}
+
+.cliche {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.legende {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 2px 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+}
+
+/* Le formulaire ouvert : le tirage s'efface derrière. */
+.contact:has(.panneau[data-ouvert]) .tirage {
+  opacity: 0.35;
+  filter: blur(3px);
+}
+
+.coin {
+  position: absolute;
+  bottom: 20px;
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+}
+
+.coinGauche {
+  left: 20px;
+}
+
+.coinDroit {
+  right: 20px;
+  transition: color 0.3s ease;
+}
+
+.coinDroit:hover {
+  color: #000;
+}
+
+@media (max-width: 767px) {
+  .tirage {
+    width: calc(100vw - 32px);
+    padding: 8px 8px 0;
+  }
+
+  .coinGauche {
+    display: none;
+  }
 }
 
 .image {

@@ -24,13 +24,14 @@ import styles from "./a-propos.module.css";
    Les feuilles arrivent l'une après l'autre, puis le texte se lit ligne à
    ligne. Entre les mots, des vignettes : chacune garde un paquet de
    tirages qui sort quand on la survole ou qu'on la presse (voir
-   Paquets.tsx). « l'ancienne maison » garde les trois photos que la
-   maquette fait apparaître à son survol. */
+   Paquets.tsx). « l'ancienne maison » garde les photos que la maquette
+   fait apparaître à son survol. Les feuilles de papier, elles, restent sur
+   la table : elles ne sont là que pour la matière. */
 
 const image = (slug: string) => ARCHIVES.find((a) => a.slug === slug)!.image;
 
 const PAQUETS: Record<string, Paquet> = {
-  maison: { id: "maison", images: [paysage, juliette, papier] },
+  maison: { id: "maison", images: [paysage, juliette, fondMenu] },
   beauxArts: { id: "beaux-arts", images: [ecran, image("poissonnerie-kennedy"), image("exemple")] },
   verre: { id: "verre", images: [verre, fondMenu, juliette] },
   marques: { id: "marques", images: [image("longchamp"), image("jonak"), image("bus-palladium"), image("iconic-house")] },
@@ -157,7 +158,7 @@ export default function APropos() {
               <p>
                 Je m’appelle Juliette Barrère, et Maison Barrère porte le nom de notre maison de famille, celle où
                 j’ai tous mes souvenirs, et que nous appelions simplement{" "}
-                <span className={styles.souvenir}>« l’ancienne maison »</span>
+                « l’ancienne maison »
                 <Vignette paquet={PAQUETS.maison} label="Photos de l’ancienne maison" />.
               </p>
               <p data-espace>
@@ -187,7 +188,7 @@ export default function APropos() {
         </div>
 
       </Scene>
-      <Paquets paquets={Object.values(PAQUETS)} zone={texte} />
+      <Paquets paquets={Object.values(PAQUETS)} zone={texte} lignes={`.${styles.ligne}`} />
     </main>
   );
 }

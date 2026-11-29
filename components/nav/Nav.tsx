@@ -81,7 +81,7 @@ export default function Nav({
     const t = gsap.timeline({ defaults: { ease: "bascule" } });
     if (ouvert) {
       const largeur = Math.min(320, innerWidth - 32);
-      t.to(p, { x: 0, y: 0, width: largeur, height: "auto", borderRadius: 8, duration: 0.75 * d }, 0)
+      t.to(p, { x: 0, y: 0, width: largeur, height: "auto", borderRadius: 16, duration: 0.75 * d }, 0)
         .to(p.querySelector("[data-libelle='menu']"), { yPercent: -100, duration: 0.5 * d }, 0)
         .to(p.querySelector("[data-libelle='fermer']"), { yPercent: 0, duration: 0.5 * d }, 0.05)
         .fromTo(
@@ -92,7 +92,7 @@ export default function Nav({
         );
     } else {
       t.to(lignes, { autoAlpha: 0, y: -8, duration: 0.25 * d, ease: "power2.in", stagger: { each: 0.03 * d, from: "end" } }, 0)
-        .to(p, { width: FERME.largeur, height: FERME.hauteur, borderRadius: 4, duration: 0.65 * d }, 0.15 * d)
+        .to(p, { width: FERME.largeur, height: FERME.hauteur, borderRadius: 12, duration: 0.65 * d }, 0.15 * d)
         .to(p.querySelector("[data-libelle='menu']"), { yPercent: 0, duration: 0.5 * d }, 0.2 * d)
         .to(p.querySelector("[data-libelle='fermer']"), { yPercent: 100, duration: 0.5 * d }, 0.2 * d);
     }

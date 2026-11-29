@@ -150,11 +150,6 @@
   margin-inline: -8px;
 }
 
-.souvenir {
-  color: var(--ardoise);
-  transition: color 0.45s ease;
-}
-
 .logo {
   position: absolute;
   left: 219px;
@@ -167,19 +162,17 @@
 
 /* --- Un paquet est sorti : le texte s'efface ----------------------- */
 
-.texte {
+/* Chaque ligne s'efface à son tour, en vague depuis la vignette touchée
+   (le délai est posé par Paquets.tsx). */
+.ligne {
   transition:
     color 0.45s ease,
     text-shadow 0.45s ease;
 }
 
-.texte[data-actif] {
-  color: rgba(0, 0, 0, 0.16);
+.texte[data-actif] .ligne {
+  color: rgba(0, 0, 0, 0.13);
   text-shadow: none;
-}
-
-.texte[data-actif] .souvenir {
-  color: rgba(139, 154, 162, 0.3);
 }
 
 /* --- Téléphone : la feuille prend la largeur, le texte reprend le flux -- */

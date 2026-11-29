@@ -23,7 +23,7 @@
   min-width: 137px;
   height: 80px;
   padding: 10px;
-  border-radius: 4px;
+  border-radius: 12px;
   font-size: 16px;
   font-weight: 400;
   letter-spacing: -0.64px;
@@ -63,7 +63,7 @@
   z-index: 2;
   width: 138px;
   height: 80px;
-  border-radius: 4px;
+  border-radius: 12px;
   overflow: hidden;
   color: #000;
   will-change: transform, width, height;

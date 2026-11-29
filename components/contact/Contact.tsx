@@ -10,7 +10,8 @@ import trait from "@/assets/contact/trait.svg";
 import dots from "@/assets/icones/dots-page-clair.svg";
 import styles from "./contact.module.css";
 
-/* Le contact : une pastille noire au milieu d'une photo floutée.
+/* Le contact : une pastille noire posée sur un tirage, sur la table crème
+   du reste du site.
 
    Cliquée, elle s'ouvre en place et devient le formulaire, la même boîte
    noire qui s'étire, ses trois points qui deviennent une croix, les champs
@@ -42,7 +43,12 @@ export default function Contact() {
       gsap.set(formulaire.current, { autoAlpha: 0 });
       entree.current = gsap
         .timeline({ paused: true })
-        .fromTo("[data-fond]", { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: 1.8, ease: "pose" })
+        .fromTo(
+          "[data-fond]",
+          { autoAlpha: 0, y: 70, rotation: 3 },
+          { autoAlpha: 1, y: 0, rotation: -1.4, duration: 1.4, ease: "pose" },
+        )
+        .from("[data-coin]", { autoAlpha: 0, y: 8, duration: 0.9, ease: "pose", stagger: 0.08 }, 0.6)
         .fromTo(
           panneau.current,
           { autoAlpha: 0, y: 24, scale: 0.9 },
@@ -144,11 +150,11 @@ export default function Contact() {
   return (
     <main ref={racine} className={styles.contact}>
       <h1 className="sr-only">Contact</h1>
-      <div className={styles.fond} data-fond aria-hidden="true">
+      {/* Un tirage posé sur la table : la fumée (trouvée sur cosmos.so,
+          d'après @nicholaspjm sur Instagram), avec sa légende. */}
+      <figure className={styles.tirage} data-fond aria-hidden="true">
+        <div className={styles.cliche}>
         <Image src={fond} alt="" fill sizes="100vw" placeholder="blur" preload className={styles.image} />
-        {/* La fumée animée (trouvée sur cosmos.so, d'après @nicholaspjm sur
-            Instagram), par-dessus la photo de la maquette, qui reste en
-            dessous le temps qu'elle se charge. */}
         <video
           ref={video}
           className={styles.video}
@@ -162,8 +168,26 @@ export default function Contact() {
           <source src="/videos/contact-fumee.webm" type="video/webm" />
           <source src="/videos/contact-fumee.mp4" type="video/mp4" />
         </video>
-      </div>
+        </div>
+        <figcaption className={styles.legende}>
+          <span>Maison Barrere</span>
+          <span>Écrire à l’atelier</span>
+        </figcaption>
+      </figure>
       <Nav />
+
+      <p className={`${styles.coin} ${styles.coinGauche}`} data-coin>
+        Commandes en message privé, ou par le formulaire
+      </p>
+      <a
+        className={`${styles.coin} ${styles.coinDroit}`}
+        href="https://instagram.com/maison_barrere"
+        target="_blank"
+        rel="noreferrer"
+        data-coin
+      >
+        @maison_barrere ↗
+      </a>
 
       <div ref={panneau} className={styles.panneau} data-ouvert={ouvert || undefined} data-entree>
         <button
