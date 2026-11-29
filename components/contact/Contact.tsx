@@ -7,7 +7,6 @@ import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
 import fond from "@/assets/contact/fond.jpg";
 import trait from "@/assets/contact/trait.svg";
-import Chevron from "@/components/nav/Chevron";
 import styles from "./contact.module.css";
 
 /* Le contact : une pastille noire posée sur un tirage, sur la table crème
@@ -179,6 +178,9 @@ export default function Contact() {
       <p className={`${styles.coin} ${styles.coinGauche}`} data-coin>
         Commandes en message privé, ou par le formulaire
       </p>
+      <a className={`${styles.coin} ${styles.credit}`} href="https://ashenstar.fr" target="_blank" rel="noreferrer" data-coin>
+        Designé par ashenstar.fr
+      </a>
       <a
         className={`${styles.coin} ${styles.coinDroit}`}
         href="https://instagram.com/maison_barrere"
@@ -188,10 +190,6 @@ export default function Contact() {
       >
         @maison_barrere ↗
       </a>
-
-      <p className={styles.invite} data-invite aria-hidden="true">
-        Cliquez pour écrire à l’atelier
-      </p>
 
       <div ref={panneau} className={styles.panneau} data-ouvert={ouvert || undefined} data-entree>
         <button
@@ -204,8 +202,8 @@ export default function Contact() {
         >
           <span>Contact</span>
           <span className={styles.icone} aria-hidden="true">
-            <span className={styles.deroule} data-dots>
-              <Chevron />
+            <span className={styles.emoji} data-dots>
+              📩
             </span>
             <svg className={styles.croix} width="15" height="17" viewBox="0 0 15 17" fill="none" data-croix>
               <path d="m2.5 3.5 10 10m0-10-10 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />

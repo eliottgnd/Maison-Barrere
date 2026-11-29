@@ -6,8 +6,9 @@ import iconicHouse from "@/assets/archives/iconic-house.jpg";
 import poissonnerie from "@/assets/archives/poissonnerie-kennedy.jpg";
 import exemple from "@/assets/archives/exemple.jpg";
 
-/* Les collaborations, avec leur place sur le plateau de 1280 × 832 et la
-   pastille de couleur de la maquette. `profondeur` règle la parallaxe : plus
+/* Les collaborations, avec leur place sur le plateau de 1280 × 832 et leur
+   couleur, tirée de la photo du projet (la teinte la plus présente et la
+   plus vive). `profondeur` règle la parallaxe : plus
    elle est grande, plus la carte suit la souris. */
 export type Archive = {
   slug: string;
@@ -28,7 +29,7 @@ export const ARCHIVES: Archive[] = [
     slug: "jonak",
     nom: ["Jonak"],
     image: jonak,
-    couleur: "#d385b6",
+    couleur: "#948172",
     x: 178,
     y: 223,
     largeur: 137,
@@ -39,7 +40,7 @@ export const ARCHIVES: Archive[] = [
     slug: "longchamp",
     nom: ["Longchamp"],
     image: longchamp,
-    couleur: "#dcd8d3",
+    couleur: "#553219",
     x: 335,
     y: 427,
     largeur: 138,
@@ -50,7 +51,7 @@ export const ARCHIVES: Archive[] = [
     slug: "bus-palladium",
     nom: ["Bus Palladium"],
     image: busPalladium,
-    couleur: "#995533",
+    couleur: "#393431",
     x: 493,
     y: 223,
     largeur: 138,
@@ -61,7 +62,7 @@ export const ARCHIVES: Archive[] = [
     slug: "iconic-house",
     nom: ["Iconic House"],
     image: iconicHouse,
-    couleur: "#124a82",
+    couleur: "#123966",
     x: 650,
     y: 427,
     largeur: 138,
@@ -72,7 +73,7 @@ export const ARCHIVES: Archive[] = [
     slug: "poissonnerie-kennedy",
     nom: ["Poissonnerie", "Kennedy"],
     image: poissonnerie,
-    couleur: "#c81734",
+    couleur: "#d2432f",
     x: 966,
     y: 223,
     largeur: 138,
@@ -83,7 +84,7 @@ export const ARCHIVES: Archive[] = [
     slug: "exemple",
     nom: ["Exemple"],
     image: exemple,
-    couleur: "#780011",
+    couleur: "#3f2b1f",
     x: 1123,
     y: 20,
     largeur: 138,
