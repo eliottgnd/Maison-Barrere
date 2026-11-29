@@ -7,13 +7,86 @@
   overflow: hidden;
 }
 
-/* Le cadre a la place de la carte dans la maquette (925 px sur un écran de
-   1280 × 832), à l'échelle de l'écran. */
+/* Le socle porte la perspective et l'ombre sur la table ; le cadre, posé
+   dessus, est l'objet qui s'incline. Il a la place de la carte dans la
+   maquette (925 px sur un écran de 1280 × 832), à l'échelle de l'écran. */
+.socle {
+  position: relative;
+  perspective: 1600px;
+  perspective-origin: 50% 30%;
+}
+
+.ombreSol {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 14%;
+  bottom: -6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.12) 60%, transparent);
+  filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .cadre {
   position: relative;
   width: min(calc(925 / 1280 * 100vw), calc(925 / 832 * 100dvh));
   aspect-ratio: 925 / 386;
   perspective: 1800px;
+  transform-style: preserve-3d;
+  border-radius: 6px;
+}
+
+/* La matière du papier, au-dessus des deux cartes : le grain, puis la
+   lumière des trois volets (le pli de gauche creuse, celui de droite
+   bombe), comme une carte qui garde la mémoire de ses plis. */
+.matiere {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0.5  0 0 0 0 0.47  0 0 0 0 0.43  0 0 0 0.22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(0, 0, 0, 0.02) 22%,
+      rgba(0, 0, 0, 0.14) calc(295 / 925 * 100% - 0.5px),
+      rgba(255, 255, 255, 0.4) calc(295 / 925 * 100% + 0.5px),
+      rgba(255, 255, 255, 0.06) calc(295 / 925 * 100% + 4%),
+      rgba(0, 0, 0, 0.03) 50%,
+      rgba(255, 255, 255, 0.12) calc(630 / 925 * 100% - 0.5px),
+      rgba(0, 0, 0, 0.16) calc(630 / 925 * 100% + 0.5px),
+      rgba(0, 0, 0, 0.05) calc(630 / 925 * 100% + 4%),
+      rgba(255, 255, 255, 0.06) 100%
+    );
+  background-size:
+    220px 220px,
+    100% 100%;
+  mix-blend-mode: multiply;
+}
+
+.page[data-battement] .matiere {
+  opacity: 1;
+}
+
+/* Le reflet du couchage du papier, qui suit la lumière de la souris. */
+.reflet {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 90% at var(--lx, 30%) var(--ly, 10%),
+    rgba(255, 255, 255, 0.32),
+    rgba(255, 255, 255, 0) 70%
+  );
+  mix-blend-mode: soft-light;
 }
 
 .plan {
@@ -213,43 +286,23 @@
 
 .vivante {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 100%;
-  translate: 0 -50%;
-  border-radius: 8px;
+  inset: 0;
+  z-index: 2;
+  border-radius: 6px;
   overflow: hidden;
   visibility: hidden;
   background: #f3f1e8;
-  box-shadow: 4px 4px 5px rgba(0, 0, 0, 0.25);
-}
-
-/* Les plis, gardés en souvenir de la carte imprimée. */
-.creases {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      90deg,
-      transparent calc(295 / 925 * 100% - 3px),
-      rgba(0, 0, 0, 0.12) calc(295 / 925 * 100%),
-      rgba(255, 255, 255, 0.35) calc(295 / 925 * 100% + 1px),
-      transparent calc(295 / 925 * 100% + 4px)
-    ),
-    linear-gradient(
-      90deg,
-      transparent calc(630 / 925 * 100% - 3px),
-      rgba(0, 0, 0, 0.12) calc(630 / 925 * 100%),
-      rgba(255, 255, 255, 0.35) calc(630 / 925 * 100% + 1px),
-      transparent calc(630 / 925 * 100% + 4px)
-    );
-  mix-blend-mode: multiply;
+  /* L'épaisseur du papier, une ombre de contact, une ombre douce. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 12px 24px -10px rgba(0, 0, 0, 0.28);
 }
 
 .lieux {
   position: absolute;
+  z-index: 4;
   left: 12px;
   bottom: 12px;
   display: flex;

@@ -10,7 +10,7 @@ import styles from "./vivante.module.css";
 
    Deux fournisseurs :
    - Apple Plans (MapKit JS) quand un jeton est fourni dans
-     NEXT_PUBLIC_MAPKIT_TOKEN — il se crée dans un compte Apple Developer ;
+     NEXT_PUBLIC_MAPKIT_TOKEN (il se crée dans un compte Apple Developer) ;
    - sinon MapLibre et les tuiles libres d'OpenFreeMap, sans clé, recolorées
      pour rappeler la carte de la maquette (eau bleu ciel, terres vert pâle).
 
@@ -30,13 +30,25 @@ export type Lieu = {
   zoom: number;
 };
 
-type Poignee = { aller: (l: Lieu | null) => void; redimensionner: () => void; detruire: () => void };
+export type Poignee = {
+  aller: (l: Lieu | null) => void;
+  redimensionner: () => void;
+  recadrer: () => void;
+  detruire: () => void;
+};
 
-/** L'emprise de la carte de la maquette : du Portugal à la Croatie. */
-const EMPRISE: [[number, number], [number, number]] = [
-  [-9.6, 38.6],
-  [18.6, 50.4],
-];
+/* Le cadrage de la carte imprimée de la maquette, pour que la carte
+   vivante la remplace sans que rien ne bouge. Mesuré sur l'image : dans le
+   cadre de 925 × 386, Marseille est à (596,1 ; 250,5) et Barcelone à
+   (517,2 ; 314,3), soit 24,68 px par degré de longitude. */
+const IMPRIMEE = {
+  largeur: 925,
+  hauteur: 386,
+  pxParDegre: 24.68,
+  repere: { lng: 5.3698, lat: 43.2965, x: 596.1, y: 250.5 },
+  centre: [-0.04, 44.8] as [number, number],
+  span: { lat: 11.05, lng: 37.48 },
+};
 
 function surApple(): boolean {
   return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -63,7 +75,8 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
   const carte = new maplibregl.Map({
     container: el,
     style: "https://tiles.openfreemap.org/styles/liberty",
-    bounds: EMPRISE,
+    center: IMPRIMEE.centre,
+    zoom: 4,
     attributionControl: { compact: true },
     dragRotate: false,
     pitchWithRotate: false,
@@ -75,6 +88,24 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
     carte.once("load", () => ok());
     carte.once("error", (e) => ko(e.error));
   });
+
+  /* Le cadrage de la carte imprimée : même échelle, Marseille au même
+     pixel. Recalculé quand le cadre change de taille. */
+  let vue = { center: carte.getCenter(), zoom: carte.getZoom() };
+  const cadrer = () => {
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    const s = w / IMPRIMEE.largeur;
+    const zoom = Math.log2((IMPRIMEE.pxParDegre * s * 360) / 512);
+    carte.jumpTo({ zoom, center: IMPRIMEE.centre });
+    const r = IMPRIMEE.repere;
+    const p = carte.project([r.lng, r.lat]);
+    const cible = { x: r.x * s, y: r.y * s + (h - IMPRIMEE.hauteur * s) / 2 };
+    const center = carte.unproject([w / 2 + (p.x - cible.x), h / 2 + (p.y - cible.y)]);
+    carte.jumpTo({ center, zoom });
+    vue = { center, zoom };
+  };
+  cadrer();
 
   /* Les couleurs de la carte de la maquette. */
   const peindre = (id: string, prop: string, valeur: string) => {
@@ -89,7 +120,7 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
 
   /* Une carte dessinée, à la manière d'Apple Plans : pas de relief ombré
      (qui fait photo satellite), pas de routes ni de voies ferrées, pas de
-     points d'intérêt — seulement les terres, l'eau, les frontières et les
+     points d'intérêt, seulement les terres, l'eau, les frontières et les
      noms. */
   const masquees = new Set(["transportation", "transportation_name", "aeroway", "poi", "aerodrome_label", "mountain_peak"]);
   for (const couche of carte.getStyle().layers) {
@@ -124,7 +155,7 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
     const point = document.createElement("button");
     point.type = "button";
     point.className = styles.repere;
-    point.setAttribute("aria-label", `${l.nom} — ${l.sous}`);
+    point.setAttribute("aria-label", `${l.nom}, ${l.sous}`);
     point.innerHTML = `<span class="${styles.pouls}"></span><img src="${repere.src}" width="114" height="114" alt="">`;
     const bulle = new maplibregl.Popup({ offset: 22, closeButton: false, className: styles.bulle, maxWidth: "240px" }).setHTML(
       fiche(l),
@@ -136,8 +167,12 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
     aller: (l) =>
       l
         ? carte.flyTo({ center: [l.lng, l.lat], zoom: l.zoom, duration: 2600, essential: true })
-        : carte.fitBounds(EMPRISE, { duration: 2200 }),
+        : carte.flyTo({ ...vue, duration: 2200, essential: true }),
     redimensionner: () => carte.resize(),
+    recadrer: () => {
+      carte.resize();
+      cadrer();
+    },
     detruire: () => carte.remove(),
   };
 }
@@ -180,7 +215,7 @@ async function avecMapKit(el: HTMLElement, lieux: Lieu[], jeton: string): Promis
   const mk = await chargerMapKit(jeton);
   const region = (lat: number, lng: number, dlat: number, dlng: number) =>
     new mk.CoordinateRegion(new mk.Coordinate(lat, lng), new mk.CoordinateSpan(dlat, dlng));
-  const ensemble = region(44.5, 4.5, 11.8, 28.2);
+  const ensemble = region(IMPRIMEE.centre[1], IMPRIMEE.centre[0], IMPRIMEE.span.lat, IMPRIMEE.span.lng);
   // Plan dessiné (mapType standard, jamais satellite), sans points d'intérêt.
   // MapKit ne permet pas de masquer les routes : elles restent, discrètes.
   const carte = new mk.Map(el, {
@@ -209,6 +244,7 @@ async function avecMapKit(el: HTMLElement, lieux: Lieu[], jeton: string): Promis
       carte.setRegionAnimated(l ? region(l.lat, l.lng, d * 0.6, d) : ensemble, true);
     },
     redimensionner: () => {},
+    recadrer: () => {},
     detruire: () => carte.destroy(),
   };
 }

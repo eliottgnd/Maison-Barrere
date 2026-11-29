@@ -6,7 +6,7 @@ import styles from "./scene.module.css";
 /* La scène : le plateau de 1280 × 832 de la maquette, mis à l'échelle de
    l'écran.
 
-   Les archives et le manifeste sont des compositions — des objets posés à
+   Les archives et le manifeste sont des compositions, des objets posés à
    des endroits précis, qui se chevauchent. Les réécrire en grille les
    trahirait ; on garde donc le plateau tel quel et on l'agrandit ou le
    réduit d'un bloc.

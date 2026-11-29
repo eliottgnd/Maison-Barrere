@@ -152,16 +152,39 @@
   height: 100%;
 }
 
+/* La marque verticale : le mot-symbole du logo, tracé puis rempli. */
 .marque {
   position: absolute;
   left: 289px;
   top: 415.5px;
-  font-size: 98.892px;
-  font-weight: 700;
-  letter-spacing: -3.9557px;
-  line-height: normal;
-  color: var(--encre);
-  white-space: nowrap;
+  overflow: visible;
+}
+
+.marqueTrait {
+  fill: var(--encre);
+  stroke: var(--encre);
+  stroke-width: 3;
+  fill-opacity: 0;
+}
+
+/* Les feuilles : le logo tracé puis déformé, au repère du plateau. */
+.calque {
+  position: absolute;
+  inset: 0;
+}
+
+.feuilles {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.forme {
+  fill: var(--encre);
+  fill-opacity: 0;
+  stroke: var(--encre);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
 }
 
 /* Le grain des tirages de la maquette, en surimpression. */

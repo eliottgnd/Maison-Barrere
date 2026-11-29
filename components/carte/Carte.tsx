@@ -5,19 +5,22 @@ import Image from "next/image";
 import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
-import Horloge from "@/components/nav/Horloge";
 import carte from "@/assets/carte/carte.jpg";
 import pli from "@/assets/carte/pli.svg";
 import repere from "@/assets/carte/repere.svg";
-import CarteVivante, { type Lieu } from "./CarteVivante";
+import CarteVivante, { type Lieu, type Poignee } from "./CarteVivante";
 import styles from "./carte.module.css";
 
 /* Où nous trouver : une carte routière pliée en trois.
 
-   Elle arrive fermée, à plat sur la table, et se déplie volet après volet —
+   Elle arrive fermée, à plat sur la table, et se déplie volet après volet ,
    les plis gardent leur ombre. Puis les deux ateliers, Marseille et
-   Barcelone, tombent sur la carte et se mettent à battre. La carte penche
-   un peu vers la souris, comme tenue à bout de bras.
+   Barcelone, tombent sur la carte et se mettent à battre.
+
+   La carte est un objet : du grain de papier, l'ombre des plis, un reflet
+   qui suit la lumière de la souris, une ombre portée sur la table. Au
+   repos, elle est posée un peu de biais ; quand la souris s'en approche,
+   on la prend en main et elle se redresse face à soi.
 
    Pendant ce temps, la carte vivante se charge dessous (CarteVivante.tsx).
    Dès qu'elle est prête et la carte imprimée dépliée, l'une se fond dans
@@ -66,8 +69,6 @@ const VILLES: { nom: string; lieu: Lieu | null }[] = [
   { nom: "Barcelone", lieu: BAR_BRUTAL },
 ];
 
-type Poignee = { aller: (l: Lieu | null) => void; redimensionner: () => void; detruire: () => void };
-
 export default function Carte() {
   const racine = useRef<HTMLElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
@@ -79,28 +80,35 @@ export default function Carte() {
   const [active, setActive] = useState<string | null>(null);
 
   /* La carte vivante se montre quand la carte imprimée est dépliée et
-     qu'elle-même est chargée — dans l'ordre où les deux arrivent. */
+     qu'elle-même est chargée, dans l'ordre où les deux arrivent. */
   const montrer = () => {
     const e = etapes.current;
     if (!e.depliee || !e.prete || e.montree) return;
     e.montree = true;
     const v = vivante.current;
-    const tenue = racine.current?.querySelector("[data-tenue]");
-    if (!v) return;
-    poignee.current?.redimensionner();
+    const c = cadre.current;
+    if (!v || !c) return;
+    poignee.current?.recadrer();
     const tl = gsap.timeline();
-    tl.to(tenue ?? [], { rotationX: 0, rotationY: 0, duration: 0.8, ease: "pose", overwrite: true })
-      .fromTo(v, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "power2.inOut" }, 0.1)
+    tl.fromTo(v, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "power2.inOut" }, 0.1)
+      // La carte imprimée s'efface derrière : ses repères, posés en 3D, ne
+      // doivent pas reparaître devant la carte vivante.
+      .set(plan.current, { autoAlpha: 0 }, 1)
       .fromTo("[data-lieux]", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "pose" }, 0.6);
     // Au téléphone, la bande de 925 × 386 est trop basse pour s'y promener :
-    // la carte vivante s'agrandit.
+    // la carte s'agrandit en hauteur.
     if (innerWidth < 768) {
-      tl.to(v, {
-        height: Math.min(innerHeight * 0.62, 560),
-        duration: 1,
-        ease: "bascule",
-        onUpdate: () => poignee.current?.redimensionner(),
-      }, 0.9);
+      tl.set(c, { aspectRatio: "auto", height: c.clientHeight }, 0.9).to(
+        c,
+        {
+          height: Math.min(innerHeight * 0.62, 560),
+          duration: 1,
+          ease: "bascule",
+          onUpdate: () => poignee.current?.redimensionner(),
+          onComplete: () => poignee.current?.recadrer(),
+        },
+        0.9,
+      );
     }
   };
 
@@ -128,18 +136,8 @@ export default function Carte() {
           { autoAlpha: 0, y: 140, rotationX: 58, rotationZ: -6, scale: 0.86 },
           { autoAlpha: 1, y: 0, rotationX: 0, rotationZ: 0, scale: 1, duration: 1.5, ease: "pose" },
         )
-        .fromTo(
-          "[data-volet='gauche']",
-          { rotationY: 178 },
-          { rotationY: 0, duration: 1.3, ease: "bascule" },
-          0.75,
-        )
-        .fromTo(
-          "[data-volet='droite']",
-          { rotationY: -176 },
-          { rotationY: 0, duration: 1.3, ease: "bascule" },
-          1.1,
-        )
+        .fromTo("[data-volet='gauche']", { rotationY: 178 }, { rotationY: 0, duration: 1.3, ease: "bascule" }, 0.75)
+        .fromTo("[data-volet='droite']", { rotationY: -176 }, { rotationY: 0, duration: 1.3, ease: "bascule" }, 1.1)
         .fromTo("[data-ombre='gauche']", { opacity: 0.6 }, { opacity: 0, duration: 1.3, ease: "bascule" }, 0.75)
         .fromTo("[data-ombre='droite']", { opacity: 0.6 }, { opacity: 0, duration: 1.3, ease: "bascule" }, 1.1)
         .from("[data-pli]", { autoAlpha: 0, duration: 0.8, ease: "power1.out" }, 2.1)
@@ -152,7 +150,8 @@ export default function Carte() {
         .add(() => {
           etapes.current.depliee = true;
           montrer();
-        }, 2.6);
+        }, 2.6)
+        .add(() => dispatchEvent(new Event("maison:carte-posee")), 2.9);
     }, racine);
     return () => ctx.revert();
   }, []);
@@ -162,95 +161,135 @@ export default function Carte() {
     else entree.current?.play(0);
   });
 
-  /* La carte penche vers la souris. */
+  /* La carte comme un objet sur la table : posée de biais au repos, elle
+     se redresse quand on la prend (souris dessus), et un reflet suit la
+     lumière. Pas d'inclinaison au doigt : on y manipule la carte. */
   useLayoutEffect(() => {
-    if (!survolPossible() || mouvementReduit()) return;
-    const cible = racine.current?.querySelector("[data-tenue]");
-    if (!cible) return;
-    const rx = gsap.quickTo(cible, "rotationX", { duration: 1.2, ease: "power3.out" });
-    const ry = gsap.quickTo(cible, "rotationY", { duration: 1.2, ease: "power3.out" });
+    const c = cadre.current;
+    const sol = racine.current?.querySelector<HTMLElement>("[data-ombre-sol]");
+    if (!c || !sol) return;
+    if (!survolPossible() || mouvementReduit() || innerWidth < 768) return;
+    const REPOS = { rotationX: 16, rotationZ: -1.4, rotationY: 0, y: 6, scale: 1 };
+    const EN_MAIN = { rotationX: 0, rotationZ: 0, rotationY: 0, y: -6, scale: 1.015 };
+    let tenue = false;
+    let pose = false;
+    const ry = gsap.quickTo(c, "rotationY", { duration: 1.1, ease: "power3.out" });
+
+    const poser = () => {
+      pose = true;
+      gsap.to(c, { ...REPOS, duration: 1.4, ease: "pose" });
+      gsap.to(sol, { opacity: 0.9, scaleX: 0.96, y: 0, filter: "blur(16px)", duration: 1.4, ease: "pose" });
+    };
+    const prendre = () => {
+      if (!pose) return;
+      tenue = true;
+      gsap.to(c, { ...EN_MAIN, duration: 0.8, ease: "pose", overwrite: "auto" });
+      gsap.to(sol, { opacity: 0.55, scaleX: 1.04, y: 22, filter: "blur(28px)", duration: 0.8, ease: "pose" });
+    };
+    const lacher = () => {
+      if (!pose) return;
+      tenue = false;
+      gsap.to(c, { ...REPOS, duration: 1.1, ease: "pose", overwrite: "auto" });
+      gsap.to(sol, { opacity: 0.9, scaleX: 0.96, y: 0, filter: "blur(16px)", duration: 1.1, ease: "pose" });
+    };
     const bouger = (e: PointerEvent) => {
-      // Une fois la carte vivante là, on la manipule : elle ne penche plus.
-      if (etapes.current.montree) return;
-      ry((e.clientX / innerWidth - 0.5) * 9);
-      rx(-(e.clientY / innerHeight - 0.5) * 7);
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--lx", `${((e.clientX - r.left) / r.width) * 100}%`);
+      c.style.setProperty("--ly", `${((e.clientY - r.top) / r.height) * 100}%`);
+      if (pose && !tenue) ry((e.clientX / innerWidth - 0.5) * 6);
     };
     addEventListener("pointermove", bouger);
+    c.addEventListener("pointerenter", prendre);
+    c.addEventListener("pointerleave", lacher);
+    addEventListener("maison:carte-posee", poser);
     return () => {
       removeEventListener("pointermove", bouger);
-      gsap.killTweensOf(cible);
+      c.removeEventListener("pointerenter", prendre);
+      c.removeEventListener("pointerleave", lacher);
+      removeEventListener("maison:carte-posee", poser);
+      gsap.killTweensOf([c, sol]);
     };
   }, []);
 
   return (
     <main ref={racine} className={styles.page}>
       <h1 className="sr-only">Où nous trouver</h1>
-      <Nav fil={[{ titre: "Où nous trouver", info: <Horloge /> }]} />
+      <Nav fil={[{ titre: "Où nous trouver" }]} />
 
-      <div ref={cadre} className={styles.cadre}>
-        <div ref={plan} className={styles.plan}>
-          <div className={styles.tenue} data-tenue>
-            <div className={styles.inclinaison} data-inclinaison data-entree>
-              {VOLETS.map((v) => (
-                <div
-                  key={v.cote}
-                  className={styles.volet}
-                  data-volet={v.cote}
-                  style={{ left: v.x, width: v.largeur } as React.CSSProperties}
-                >
-                  <div className={styles.recto}>
-                    <div className={styles.image} style={{ left: -55.96 - v.x }}>
-                      <Image
-                        src={carte}
-                        alt={v.cote === "centre" ? "Carte de la France et de l’Espagne, de Barcelone à Marseille" : ""}
-                        fill
-                        sizes="1040px"
-                        preload={v.cote === "centre"}
-                        loading="eager"
-                      />
+      <div className={styles.socle}>
+        <div className={styles.ombreSol} data-ombre-sol aria-hidden="true" />
+        <div ref={cadre} className={styles.cadre}>
+          <div ref={plan} className={styles.plan}>
+            <div className={styles.tenue} data-tenue>
+              <div className={styles.inclinaison} data-inclinaison data-entree>
+                {VOLETS.map((v) => (
+                  <div
+                    key={v.cote}
+                    className={styles.volet}
+                    data-volet={v.cote}
+                    style={{ left: v.x, width: v.largeur } as React.CSSProperties}
+                  >
+                    <div className={styles.recto}>
+                      <div className={styles.image} style={{ left: -55.96 - v.x }}>
+                        <Image
+                          src={carte}
+                          alt={
+                            v.cote === "centre" ? "Carte de la France et de l’Espagne, de Barcelone à Marseille" : ""
+                          }
+                          fill
+                          sizes="1040px"
+                          preload={v.cote === "centre"}
+                          loading="eager"
+                        />
+                      </div>
+                      {v.cote !== "centre" && <div className={styles.ombre} data-ombre={v.cote} />}
                     </div>
-                    {v.cote !== "centre" && <div className={styles.ombre} data-ombre={v.cote} />}
+                    {v.cote !== "centre" && <div className={styles.verso} />}
                   </div>
-                  {v.cote !== "centre" && <div className={styles.verso} />}
-                </div>
-              ))}
+                ))}
 
-              {[295, 630].map((x) => (
-                <div key={x} className={styles.pli} style={{ left: x }} data-pli>
-                  <div className={styles.pliTrait}>
-                    <Image src={pli} alt="" width={426} height={41} className={styles.pliImage} />
+                {[295, 630].map((x) => (
+                  <div key={x} className={styles.pli} style={{ left: x }} data-pli>
+                    <div className={styles.pliTrait}>
+                      <Image src={pli} alt="" width={426} height={41} className={styles.pliImage} />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
 
-              {REPERES.map((r) => (
-                <button
-                  key={r.ville}
-                  type="button"
-                  className={styles.repere}
-                  style={{ left: r.x, top: r.y }}
-                  aria-label={`Atelier — ${r.ville}`}
-                  data-repere
-                >
-                  <span className={styles.pouls} aria-hidden="true" />
-                  <Image src={repere} alt="" width={114} height={114} className={styles.repereImage} />
-                  <span className={styles.ville}>{r.ville}</span>
-                </button>
-              ))}
+                {REPERES.map((r) => (
+                  <button
+                    key={r.ville}
+                    type="button"
+                    className={styles.repere}
+                    style={{ left: r.x, top: r.y }}
+                    aria-label={`Atelier, ${r.ville}`}
+                    data-repere
+                  >
+                    <span className={styles.pouls} aria-hidden="true" />
+                    <Image src={repere} alt="" width={114} height={114} className={styles.repereImage} />
+                    <span className={styles.ville}>{r.ville}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div ref={vivante} className={styles.vivante}>
-          <CarteVivante
-            lieux={LIEUX}
-            poignee={poignee}
-            onPrete={() => {
-              etapes.current.prete = true;
-              montrer();
-            }}
-          />
-          <span className={styles.creases} aria-hidden="true" />
+          <div ref={vivante} className={styles.vivante}>
+            <CarteVivante
+              lieux={LIEUX}
+              poignee={poignee}
+              onPrete={() => {
+                etapes.current.prete = true;
+                montrer();
+              }}
+            />
+          </div>
+
+          {/* La matière du papier, par-dessus la carte imprimée comme la vivante :
+            le grain, l'ombre des plis, le reflet. */}
+          <div className={styles.matiere} aria-hidden="true" />
+          <div className={styles.reflet} aria-hidden="true" />
+
           <div className={styles.lieux} data-lieux>
             {VILLES.map(({ nom, lieu }) => (
               <button

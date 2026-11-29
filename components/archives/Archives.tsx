@@ -14,7 +14,7 @@ import styles from "./archives.module.css";
 /* Les archives : des tirages éparpillés sur une table blanche.
 
    Ils arrivent un à un, comme posés à la main, et restent mobiles : on peut
-   les attraper et les faire glisser — ils filent sur leur élan et
+   les attraper et les faire glisser, ils filent sur leur élan et
    s'arrêtent au bord de la table. Au repos, chacun suit un peu la souris,
    selon sa profondeur. Sur téléphone, la table devient une planche-contact
    en deux colonnes. */
@@ -148,7 +148,7 @@ export default function Archives() {
   return (
     <main ref={racine} className={styles.archives}>
       <h1 className="sr-only">Archives</h1>
-      <Nav fil={[{ titre: "Archives", info: `${String(ARCHIVES.length).padStart(2, "0")} projets` }]} />
+      <Nav fil={[{ titre: "Archives" }]} />
       <Scene fluide>
         <ul className={styles.table} data-table>
           {ARCHIVES.map((a) => (

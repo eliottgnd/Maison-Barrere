@@ -7,8 +7,8 @@ import Verre from "@/components/verre/Verre";
 
 export const metadata: Metadata = {
   title: {
-    default: "Maison Barrere — Tableware & Furniture",
-    template: "%s — Maison Barrere",
+    default: "Maison Barrere · Tableware & Furniture",
+    template: "%s · Maison Barrere",
   },
   description:
     "Verre, vaisselle sur mesure et mobilier en bois, pensés entre Marseille et Barcelone par Juliette Barrère.",

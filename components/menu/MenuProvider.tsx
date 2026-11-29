@@ -99,7 +99,7 @@ export default function MenuProvider({ children }: { children: React.ReactNode }
 }
 
 /**
- * Joue `entree` une fois, dès que la page est visible — tout de suite si le
+ * Joue `entree` une fois, dès que la page est visible, tout de suite si le
  * menu est fermé, sinon au moment où il se retire.
  */
 export function useEntree(entree: () => void) {

@@ -13,8 +13,8 @@ import styles from "./menu.module.css";
 /* Le menu : une photo floutée et quatre plaques de verre.
 
    Il naît de ce qui l'a ouvert. Depuis une page, il se déploie à partir
-   de la puce « Menu » — le rectangle de la puce s'agrandit jusqu'aux bords
-   de l'écran — et s'y replie si on le referme. Au bout de l'intro, il
+   de la puce « Menu », le rectangle de la puce s'agrandit jusqu'aux bords
+   de l'écran, et s'y replie si on le referme. Au bout de l'intro, il
    s'ouvre depuis le tirage central, comme si l'on entrait dans la photo.
 
    Il ne se démonte jamais : posé une fois sous la mise en page, il attend,
@@ -179,12 +179,6 @@ export default function Menu() {
               <span className={styles.titre}>{p.titre}</span>
               <span className={styles.fleche} aria-hidden="true">
                 <Fleche />
-              </span>
-            </span>
-            <span className={styles.bas}>
-              <span className={styles.info}>{p.info}</span>
-              <span className={styles.numero} aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
               </span>
             </span>
           </a>

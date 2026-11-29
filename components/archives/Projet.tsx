@@ -14,7 +14,7 @@ import styles from "./projet.module.css";
 /* La page d'un projet.
 
    Le tirage cliqué dans les archives arrive en vol et se pose sur un aplat
-   de la couleur du projet — la pastille de la maquette, devenue papier de
+   de la couleur du projet, la pastille de la maquette, devenue papier de
    fond. Le nom se lit lettre à lettre, la fiche ligne à ligne. En bas, le
    projet précédent et le suivant, en plaques de verre ; les choisir rejoue
    le même vol. Le tirage penche un peu vers la souris, comme tenu en main. */
@@ -24,7 +24,6 @@ export default function Projet({ slug }: { slug: string }) {
   const precedent = ARCHIVES[(index - 1 + ARCHIVES.length) % ARCHIVES.length];
   const suivant = ARCHIVES[(index + 1) % ARCHIVES.length];
   const nom = a.nom.join(" ");
-  const total = String(ARCHIVES.length).padStart(2, "0");
   const numero = String(index + 1).padStart(2, "0");
 
   const router = useRouter();
@@ -128,8 +127,8 @@ export default function Projet({ slug }: { slug: string }) {
     <main ref={racine} className={styles.projet} style={{ "--couleur": a.couleur } as React.CSSProperties}>
       <Nav
         fil={[
-          { titre: "Archives", href: "/archives", info: `${total} projets` },
-          { titre: nom, info: `${numero} / ${total}` },
+          { titre: "Archives", href: "/archives" },
+          { titre: nom },
         ]}
       />
 
@@ -148,7 +147,7 @@ export default function Projet({ slug }: { slug: string }) {
 
         <div className={styles.texte}>
           <p className={styles.surtitre} data-ligne>
-            {numero} — Archives
+            {numero} · Archives
           </p>
           <h1 className={styles.titre} data-titre>
             {nom}

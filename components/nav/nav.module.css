@@ -20,7 +20,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   min-width: 137px;
   height: 80px;
   padding: 10px;
@@ -46,47 +45,126 @@
 
 .dots {
   flex: none;
-  margin-top: 0;
-  transition: transform 0.7s cubic-bezier(0.77, 0, 0.18, 1);
 }
 
-/* La ligne d'information, au pied de la puce. */
-.info {
-  font-size: 12px;
-  letter-spacing: -0.2px;
-  opacity: 0.55;
-  font-variant-numeric: tabular-nums;
+/* --- Menu : une puce qui s'étire en panneau ------------------------- */
+
+/* L'emplacement garde la place de la puce fermée ; le panneau, posé
+   dessus, peut grandir sans pousser les autres puces. */
+.emplacement {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  width: 138px;
+  height: 80px;
+  pointer-events: auto;
 }
 
-/* --- Menu ----------------------------------------------------------- */
+.panneau {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 138px;
+  height: 80px;
+  border-radius: 4px;
+  overflow: hidden;
+  color: #000;
+  will-change: transform, width, height;
+}
 
-.menu {
+/* Ouvert, le verre se dépolit davantage : il passe sur la page. */
+.panneau[data-ouvert] {
+  --teinte: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+}
+
+:global(.liquide) .panneau[data-ouvert] {
+  backdrop-filter: url(#verre-liquide) blur(22px) saturate(1.8);
+}
+
+.entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
   min-width: 138px;
+  padding: 10px;
+  font-size: 16px;
+  letter-spacing: -0.64px;
+  line-height: normal;
+  text-align: left;
 }
 
-.survol {
-  font-size: 12px;
-  letter-spacing: -0.2px;
+/* Le focus clavier entoure la puce entière plutôt que le seul bouton. */
+.entete:focus-visible {
+  outline: none;
+}
+
+.panneau:has(.entete:focus-visible) {
+  outline: 2px solid var(--ardoise);
+  outline-offset: 3px;
+}
+
+/* « Menu » et « Fermer » se relaient en glissant dans la même case. */
+.libelle {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+}
+
+.libelle > span {
+  grid-area: 1 / 1;
+}
+
+.pieces {
+  list-style: none;
+  padding: 18px 10px 12px;
+}
+
+.piece {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 20px;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+.piece[aria-current="page"] {
+  opacity: 0.45;
+}
+
+.flechePiece {
+  display: block;
+  width: 17px;
+  height: 20px;
+  overflow: hidden;
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateX(-6px);
   transition:
-    opacity 0.4s ease,
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.3s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.menu:hover .dots,
-.menu:focus-visible .dots {
-  transform: rotate(180deg) scale(1.15);
+.flechePiece svg {
+  display: block;
 }
 
-.menu:hover .survol,
-.menu:focus-visible .survol {
-  opacity: 0.6;
+.piece:hover .flechePiece,
+.piece:focus-visible .flechePiece {
+  opacity: 1;
   transform: none;
 }
 
-.menu:active {
-  scale: 0.97;
+.piedMenu {
+  padding-top: 14px;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  opacity: 0.6;
 }
 
 /* --- Pièce courante : pleine, comme la maquette ---------------------- */
@@ -148,10 +226,18 @@
 
 /* --- Thème sombre (le manifeste) ------------------------------------- */
 
-.nav[data-theme="sombre"] .menu,
+.nav[data-theme="sombre"] .panneau,
 .nav[data-theme="sombre"] .lien,
 .nav[data-theme="sombre"] .instagram {
   color: var(--creme);
+}
+
+.nav[data-theme="sombre"] .panneau[data-ouvert] {
+  --teinte: rgba(20, 20, 20, 0.6);
+}
+
+.nav[data-theme="sombre"] .piece {
+  border-top-color: rgba(255, 255, 255, 0.12);
 }
 
 .nav[data-theme="sombre"] .page {
@@ -173,29 +259,23 @@
     gap: 10px;
   }
 
-  .puce,
-  .menu {
+  .puce {
     min-width: 0;
-    width: auto;
     height: 64px;
     padding: 9px;
-  }
-
-  .menu {
-    width: 96px;
   }
 
   .page {
     min-width: 112px;
   }
 
-  /* Le fil se réduit à la pièce courante, Instagram passe dans le menu. */
+  /* Le fil se réduit à la pièce courante ; Instagram est dans le menu. */
   .lien,
   .instagram {
     display: none;
   }
 
-  .nav[data-theme="sombre"] .menu {
+  .nav[data-theme="sombre"] .panneau:not([data-ouvert]) {
     --teinte: rgba(11, 11, 11, 0.55);
   }
 }

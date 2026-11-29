@@ -9,7 +9,6 @@ import Scene from "@/components/scene/Scene";
 import papier from "@/assets/intro/papier.jpg";
 import feuillet from "@/assets/a-propos/feuillet.jpg";
 import logo from "@/assets/a-propos/logo.png";
-import perforation from "@/assets/a-propos/perforation.svg";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
 import verre from "@/assets/intro/verre.jpg";
@@ -78,7 +77,7 @@ export default function APropos() {
         )
         .from("[data-entete]", { autoAlpha: 0, y: 12, duration: 0.9, ease: "pose", stagger: 0.1 }, 0.85)
         .from(lignes.lines, { yPercent: 100, duration: 1, ease: "pose", stagger: 0.045 }, 0.95)
-        .from("[data-perforation]", { scale: 0, autoAlpha: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.08 }, 1)
+        .from(`.${styles.trou}`, { scale: 0.6, autoAlpha: 0, duration: 0.6, ease: "pose", stagger: 0.07 }, 0.9)
         .from("[data-logo]", { autoAlpha: 0, y: 10, duration: 1, ease: "pose" }, 1.5);
 
     }, racine);
@@ -115,8 +114,8 @@ export default function APropos() {
 
   return (
     <main ref={racine} className={styles.apropos}>
-      <h1 className="sr-only">A propos — Manifeste</h1>
-      <Nav fil={[{ titre: "A propos", info: "Manifeste · 01" }]} theme="sombre" />
+      <h1 className="sr-only">A propos, manifeste</h1>
+      <Nav fil={[{ titre: "A propos" }]} theme="sombre" />
       <Scene fluide>
         <div className={styles.pile}>
           <div className={styles.dos} data-feuille="dos" data-entree>
@@ -141,16 +140,16 @@ export default function APropos() {
             <p className={styles.numero} data-entete>
               01
             </p>
-            {PERFORATIONS.map((p) => (
-              <Image
+            {/* La feuille elle-même, percée de quatre trous (voir la feuille
+                de style) : on voit au travers celle du dessous et la table. */}
+            <div className={styles.papier} aria-hidden="true" />
+            {PERFORATIONS.map((p, i) => (
+              <span
                 key={p.y}
-                src={perforation}
-                alt=""
-                width={30}
-                height={30}
-                className={styles.perforation}
+                className={styles.trou}
                 style={{ "--px": `${p.x}px`, "--py": `${p.y}px`, "--pyp": `${(p.y / 789) * 100}%` } as React.CSSProperties}
-                data-perforation
+                data-n={i}
+                aria-hidden="true"
               />
             ))}
 
@@ -182,7 +181,7 @@ export default function APropos() {
             </div>
 
             <div className={styles.logo} data-logo>
-              <Image src={logo} alt="Maison Barrere — Tableware & Furniture" fill sizes="174px" className={styles.photo} />
+              <Image src={logo} alt="Maison Barrere, Tableware & Furniture" fill sizes="174px" className={styles.photo} />
             </div>
           </article>
         </div>

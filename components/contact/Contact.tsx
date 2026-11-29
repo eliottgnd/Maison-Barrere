@@ -12,7 +12,7 @@ import styles from "./contact.module.css";
 
 /* Le contact : une pastille noire au milieu d'une photo floutée.
 
-   Cliquée, elle s'ouvre en place et devient le formulaire — la même boîte
+   Cliquée, elle s'ouvre en place et devient le formulaire, la même boîte
    noire qui s'étire, ses trois points qui deviennent une croix, les champs
    qui montent un à un. La croix (ou Échap) la referme en pastille. */
 
@@ -29,6 +29,7 @@ export default function Contact() {
   const panneau = useRef<HTMLDivElement>(null);
   const entete = useRef<HTMLButtonElement>(null);
   const formulaire = useRef<HTMLFormElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const entree = useRef<gsap.core.Timeline | null>(null);
   const bascule = useRef<gsap.core.Timeline | null>(null);
   const [ouvert, setOuvert] = useState(false);
@@ -50,6 +51,19 @@ export default function Contact() {
         );
     }, racine);
     return () => ctx.revert();
+  }, []);
+
+  /* La fumée se montre dès qu'elle peut jouer ; elle a pu commencer avant
+     l'hydratation, d'où la vérification de `readyState`. Sans mouvement,
+     elle reste figée sur sa première image. */
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const prete = () => v.setAttribute("data-prete", "");
+    if (v.readyState >= 3) prete();
+    v.addEventListener("canplay", prete);
+    if (mouvementReduit()) v.pause();
+    return () => v.removeEventListener("canplay", prete);
   }, []);
 
   useEntree(() => {
@@ -132,6 +146,22 @@ export default function Contact() {
       <h1 className="sr-only">Contact</h1>
       <div className={styles.fond} data-fond aria-hidden="true">
         <Image src={fond} alt="" fill sizes="100vw" placeholder="blur" preload className={styles.image} />
+        {/* La fumée animée (trouvée sur cosmos.so, d'après @nicholaspjm sur
+            Instagram), par-dessus la photo de la maquette, qui reste en
+            dessous le temps qu'elle se charge. */}
+        <video
+          ref={video}
+          className={styles.video}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster="/videos/contact-fumee.jpg"
+        >
+          <source src="/videos/contact-fumee.webm" type="video/webm" />
+          <source src="/videos/contact-fumee.mp4" type="video/mp4" />
+        </video>
       </div>
       <Nav />
 

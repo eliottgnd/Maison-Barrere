@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /* Le verre liquide.
 
-   Deux couches. Partout : un verre dépoli — flou, saturation, un liseré
+   Deux couches. Partout : un verre dépoli, flou, saturation, un liseré
    clair en haut à gauche et un reflet qui suit la souris (voir `.verre`
    dans globals.css). Sur Chrome et ses cousins, qui savent appliquer un
    filtre SVG à l'arrière-plan d'un élément, une réfraction en plus : les
@@ -12,7 +12,7 @@ import { useEffect } from "react";
    d'un verre poli, pendant que le centre reste net.
 
    La carte de déplacement est un dégradé : neutre au milieu, il monte vers
-   les bords — c'est la tranche du verre. Rouge pour l'axe horizontal, vert
+   les bords, c'est la tranche du verre. Rouge pour l'axe horizontal, vert
    pour le vertical. */
 
 function carteDeplacement(): string {

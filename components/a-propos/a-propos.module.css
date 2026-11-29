@@ -58,7 +58,6 @@
   width: 610px;
   height: 789px;
   overflow: hidden;
-  background: var(--creme);
   color: #000;
   /* Le flou d'encre de la maquette : chaque signe a son ombre portée. */
   text-shadow: -2px -2px 7px rgba(0, 0, 0, 0.25);
@@ -88,10 +87,45 @@
   line-height: normal;
 }
 
-.perforation {
+/* La feuille, percée. Chaque trou est un dégradé radial transparent au
+   centre ; les quatre calques du masque se croisent (intersect) : le papier
+   reste partout sauf dans les trous. */
+.papier {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--creme);
+  --trou: 14.5px;
+  --m1: radial-gradient(circle var(--trou) at 38px 113px, transparent 96%, #000 100%);
+  --m2: radial-gradient(circle var(--trou) at 35px 241px, transparent 96%, #000 100%);
+  --m3: radial-gradient(circle var(--trou) at 38px 548px, transparent 96%, #000 100%);
+  --m4: radial-gradient(circle var(--trou) at 38px 676px, transparent 96%, #000 100%);
+  -webkit-mask: var(--m1), var(--m2), var(--m3), var(--m4);
+  -webkit-mask-composite: source-in;
+  mask: var(--m1), var(--m2), var(--m3), var(--m4);
+  mask-composite: intersect;
+}
+
+.page {
+  isolation: isolate;
+}
+
+/* Le bord du trou : l'épaisseur du papier jette une ombre dans le trou, et
+   le bord coupé accroche un peu de lumière en bas. */
+.trou {
   position: absolute;
   left: var(--px);
   top: var(--py);
+  width: 29px;
+  height: 29px;
+  margin: 0.5px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 2px 3px 3px rgba(0, 0, 0, 0.45),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 -1px 1.5px rgba(0, 0, 0, 0.18);
 }
 
 .texte {
@@ -192,9 +226,16 @@
     margin-top: 40px;
   }
 
-  .perforation {
+  .trou {
     left: 12px;
     top: var(--pyp);
+  }
+
+  .papier {
+    --m1: radial-gradient(circle var(--trou) at 27px calc(12.42% + 15px), transparent 96%, #000 100%);
+    --m2: radial-gradient(circle var(--trou) at 27px calc(28.64% + 15px), transparent 96%, #000 100%);
+    --m3: radial-gradient(circle var(--trou) at 27px calc(67.55% + 15px), transparent 96%, #000 100%);
+    --m4: radial-gradient(circle var(--trou) at 27px calc(83.78% + 15px), transparent 96%, #000 100%);
   }
 
   .texte {

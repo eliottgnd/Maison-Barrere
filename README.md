@@ -1,6 +1,6 @@
 # Maison Barrere
 
-Site de Maison Barrere — verre, vaisselle sur mesure et mobilier en bois.
+Site de Maison Barrere, verre, vaisselle sur mesure et mobilier en bois.
 Next.js 16 (App Router) et GSAP, d'après la maquette Figma « MaisonBarrere ».
 
 ## Démarrer
@@ -28,14 +28,14 @@ chaque page.
 
 ## Organisation
 
-- `components/` — un dossier par écran, avec sa feuille CSS Module.
-- `components/scene/Scene.tsx` — le plateau de 1280 × 832 de la maquette,
+- `components/`, un dossier par écran, avec sa feuille CSS Module.
+- `components/scene/Scene.tsx`, le plateau de 1280 × 832 de la maquette,
   mis à l'échelle de l'écran (archives, manifeste, intro).
-- `components/menu/MenuProvider.tsx` — l'état du menu et `useEntree`, qui
+- `components/menu/MenuProvider.tsx`, l'état du menu et `useEntree`, qui
   fait attendre l'entrée d'une page tant que le menu la couvre.
-- `lib/gsap.ts` — l'enregistrement des greffons GSAP (SplitText, Draggable,
+- `lib/gsap.ts`, l'enregistrement des greffons GSAP (SplitText, Draggable,
   Inertia, CustomEase) et les courbes `pose` et `bascule`.
-- `assets/` — les images exportées de Figma.
+- `assets/`, les images exportées de Figma.
 
 ## Carte « Où nous trouver »
 

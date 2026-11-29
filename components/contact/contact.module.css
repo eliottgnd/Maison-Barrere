@@ -15,6 +15,20 @@
   object-fit: cover;
 }
 
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.video[data-prete] {
+  opacity: 1;
+}
+
 /* La pastille : 146 × 47, centrée. Ouverte, elle prend 616 × 592 ; ses
    dimensions sont animées par GSAP (voir Contact.tsx). */
 .panneau {
