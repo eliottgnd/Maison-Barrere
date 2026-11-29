@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { gsap, SplitText, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree, useMenu } from "@/components/menu/MenuProvider";
-import { BARRERE, LOGO_LARGEUR, MAISON, MOT_HAUTEUR } from "@/lib/logo";
+import verre from "@/assets/intro/verre.jpg";
+import juliette from "@/assets/a-propos/juliette.jpg";
+import paysage from "@/assets/a-propos/paysage.jpg";
+import jonak from "@/assets/archives/jonak.jpg";
+import iconic from "@/assets/archives/iconic-house.jpg";
+import longchamp from "@/assets/archives/longchamp.jpg";
+import poissonnerie from "@/assets/archives/poissonnerie-kennedy.jpg";
 import fond from "@/assets/menu/fond.jpg";
 import styles from "./accueil.module.css";
 
@@ -16,30 +23,23 @@ import styles from "./accueil.module.css";
    flou à sa place (les deux états de la maquette, sans l'étape à 10 %).
    La souris partie, le nom revient.
 
-   Le clic : on entre dans la maison par son nom. Le logo se pose au
-   centre, la photo de la page de choix apparaît dans ses lettres, puis on
-   plonge à travers le « I » de MAISON jusqu'à ce que la photo remplisse
-   l'écran. La page de choix prend le relais, ses plaques montent.
+   Le clic, dans la veine des sites d'architecture et de mode du moment :
+   1. « Maison » et « Barrere » s'écartent, un cadre s'ouvre entre eux ;
+   2. les tirages de la maison y défilent comme un folioscope, un compteur
+      monte de 00 à 100 ;
+   3. le cadre se referme et les mots s'effacent ; la planche d'archives de
+      la page de choix jaillit de là où il était.
 
    Un clic pendant l'intro la presse. Refermer le menu sans choisir de
    pièce ramène ici, au nom seul. */
 
 const NOM = "Maison Barrere";
-const STYLE_NOM = { fontSize: 36, letterSpacing: "-1.44px", color: "#0b0b0b" };
 
-/* Le centre du « I » de MAISON, dans le repère du logo : le trait plein
-   par lequel on plonge. */
-const PORTE = { x: 236.5, y: 72 };
+/* Les tirages du folioscope. */
+const TIRAGES = [verre, juliette, paysage, jonak, iconic, longchamp, poissonnerie, fond];
 
-/** Déplace et met à l'échelle un tracé du logo (commandes M, C, Z absolues). */
-function placer(trace: string, k: number, tx: number, ty: number): string {
-  let i = 0;
-  return trace.replace(/-?\d+(?:\.\d+)?/g, (n) => {
-    const v = Number(n);
-    const r = i++ % 2 === 0 ? v * k + tx : v * k + ty;
-    return r.toFixed(2);
-  });
-}
+/* Le cadre, une fois ouvert entre les deux mots. */
+const CADRE = { l: 132, h: 176 };
 
 export default function Accueil() {
   const { ouvrir, ouvert, origine } = useMenu();
@@ -48,7 +48,7 @@ export default function Accueil() {
   const seuil = useRef<HTMLButtonElement>(null);
   const titre = useRef<HTMLSpanElement>(null);
   const entrer = useRef<HTMLSpanElement>(null);
-  const toile = useRef<SVGSVGElement>(null);
+  const galerie = useRef<HTMLDivElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
   const etat = useRef<"arrivee" | "repos" | "intro">("arrivee");
 
@@ -80,14 +80,12 @@ export default function Accueil() {
     );
   };
 
-  /* L'arrivée : découpée en lettres le temps de l'animation, puis rendue
-     au texte, que le survol brouille. */
+  /* L'arrivée : découpée en lettres le temps de l'animation. */
   const arriver = () => {
     const el = titre.current;
     if (!el) return;
-    gsap.killTweensOf(el);
-    el.textContent = NOM;
-    gsap.set(el, { ...STYLE_NOM, autoAlpha: 1, scale: 1, filter: "none" });
+    gsap.killTweensOf([el, entrer.current]);
+    gsap.set(el, { autoAlpha: 1, scale: 1, filter: "none" });
     gsap.set(entrer.current, { autoAlpha: 0 });
     etat.current = "arrivee";
     if (mouvementReduit()) {
@@ -143,62 +141,81 @@ export default function Accueil() {
     return () => removeEventListener("pointermove", bouger);
   }, []);
 
-  /* L'intro, construite au clic : le logo se place à l'écran tel qu'il est. */
+  /* L'intro, construite au clic : le cadre se calcule sur l'écran. */
   const construireIntro = () => {
-    const svg = toile.current;
-    const nom = titre.current;
-    if (!svg) return null;
+    const g = galerie.current;
+    if (!g) return null;
     const W = innerWidth;
     const H = innerHeight;
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const q = <T extends Element>(s: string) => Array.from(g.querySelectorAll<T>(s));
+    const cadre = g.querySelector<HTMLElement>("[data-cadre]")!;
+    const ecart = g.querySelector<HTMLElement>("[data-ecart]")!;
+    const vues = q<HTMLElement>("[data-vue]");
+    const compteur = g.querySelector<HTMLElement>("[data-compteur]")!;
 
-    const largeur = Math.min(W * 0.62, 760);
-    const k = largeur / LOGO_LARGEUR;
-    const tx = W / 2 - largeur / 2;
-    const ty = H / 2 - (MOT_HAUTEUR * k) / 2;
-    const d = placer(`${MAISON} ${BARRERE}`, k, tx, ty);
-    const encre = svg.querySelector<SVGPathElement>("[data-encre]")!;
-    const fenetre = svg.querySelector<SVGPathElement>("[data-fenetre]")!;
-    const photo = svg.querySelector<SVGImageElement>("[data-photo]")!;
-    encre.setAttribute("d", d);
-    fenetre.setAttribute("d", d);
-    // La photo cadrée comme le fond de la page de choix (débord de 28 px).
-    photo.setAttribute("x", "-28");
-    photo.setAttribute("y", "-28");
-    photo.setAttribute("width", String(W + 56));
-    photo.setAttribute("height", String(H + 56));
-
-    const porte = `${PORTE.x * k + tx} ${PORTE.y * k + ty}`;
-    const centre = `${W / 2} ${H / 2}`;
-    // Assez grand pour que le « I » couvre tout l'écran.
-    const plongee = (Math.max(W, H) * 2.4) / (35 * k);
+    /* Une seule grandeur pilote le cadre et l'écart entre les mots : le
+       cadre est toujours au milieu, les mots toujours à 18 px de ses bords. */
+    const ouverture = { l: 0, h: CADRE.h, r: 2 };
+    const appliquer = () => {
+      const x = (W - ouverture.l) / 2;
+      const y = (H - ouverture.h) / 2;
+      cadre.style.clipPath = `inset(${y}px ${x}px ${y}px ${x}px round ${ouverture.r}px)`;
+      ecart.style.width = `${ouverture.l + (ouverture.l > 0 ? 36 : 12)}px`;
+    };
+    appliquer();
+    const nombre = { n: 0 };
 
     const i = gsap.timeline({ paused: true });
     i.set(seuil.current, { pointerEvents: "none" })
-      .to([nom, entrer.current], { autoAlpha: 0, scale: 0.94, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, 0)
-      .to("[data-coin]", { autoAlpha: 0, duration: 0.4 }, 0)
-      .set(svg, { autoAlpha: 1, filter: "blur(0px)" }, 0.15)
+      .to([titre.current, entrer.current], { autoAlpha: 0, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, 0)
+      .to("[data-coin]", { autoAlpha: 0, duration: 0.3 }, 0)
+      .set(g, { autoAlpha: 1 }, 0.1)
+      .set(vues, { autoAlpha: 0 }, 0)
 
-      /* Le logo se pose, à l'encre. */
-      .fromTo(encre, { opacity: 0, scale: 0.92, svgOrigin: centre }, { opacity: 1, scale: 1, duration: 0.8, ease: "pose" }, 0.2)
-      .fromTo(fenetre, { scale: 0.92, svgOrigin: centre }, { scale: 1, duration: 0.8, ease: "pose" }, 0.2)
-
-      /* La photo apparaît dans ses lettres. */
-      .fromTo(photo, { opacity: 0, scale: 1.18, svgOrigin: centre }, { opacity: 1, scale: 1, duration: 2.2, ease: "pose" }, 0.85)
-      .to(encre, { opacity: 0, duration: 0.7, ease: "power1.inOut" }, 0.95)
-
-      /* On plonge à travers le « I ». */
+      /* Les deux mots, là où était le nom. */
       .fromTo(
-        fenetre,
-        { scale: 1 },
-        { scale: plongee, svgOrigin: porte, duration: 1.35, ease: "expo.in", immediateRender: false },
-        1.75,
+        q("[data-mot]"),
+        { autoAlpha: 0, filter: "blur(6px)", y: 8 },
+        { autoAlpha: 1, filter: "blur(0px)", y: 0, duration: 0.45, ease: "power3.out", stagger: 0.05 },
+        0.12,
       )
-      .to(svg, { filter: "blur(5px)", duration: 0.5, ease: "power1.in" }, 2.7)
 
-      /* La page de choix prend le relais. */
-      .call(() => ouvrirRef.current("intro", null), [], 3.0)
-      .to(svg, { autoAlpha: 0, duration: 0.5, ease: "power1.out" }, 3.35);
+      /* 1. Le cadre s'ouvre entre eux. */
+      .to(ouverture, { l: CADRE.l, duration: 0.8, ease: "bascule", onUpdate: appliquer }, 0.45)
+      .fromTo(compteur, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.5)
+      .fromTo(
+        nombre,
+        { n: 0 },
+        {
+          n: 100,
+          duration: 1.45,
+          ease: "power1.inOut",
+          onUpdate: () => {
+            compteur.textContent = String(Math.round(nombre.n)).padStart(2, "0");
+          },
+        },
+        0.5,
+      );
+
+    /* 2. Le folioscope. */
+    vues.forEach((v, n) => {
+      const t = 0.5 + n * 0.15;
+      i.set(v, { autoAlpha: 1, zIndex: n + 1 }, t).fromTo(
+        v.querySelector("img"),
+        { scale: 1.18 },
+        { scale: 1.05, duration: 0.6, ease: "power2.out" },
+        t,
+      );
+    });
+
+    /* 3. Le cadre se referme, et la planche d'archives de la page de
+       choix jaillit de là où il était. */
+    const fin = 0.5 + (vues.length - 1) * 0.15 + 0.3;
+    i.to(compteur, { autoAlpha: 0, duration: 0.3 }, fin - 0.1)
+      .to(ouverture, { l: 0, h: 0, duration: 0.6, ease: "bascule", onUpdate: appliquer }, fin)
+      .to(q("[data-mot]"), { autoAlpha: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in", stagger: 0.04 }, fin)
+      .call(() => ouvrirRef.current("intro", null), [], fin + 0.35)
+      .set(g, { autoAlpha: 0 }, fin + 0.7);
     return i;
   };
 
@@ -209,7 +226,7 @@ export default function Accueil() {
       ouvrir("intro");
       return;
     }
-    gsap.killTweensOf(titre.current);
+    gsap.killTweensOf([titre.current, entrer.current]);
     gsap.to(seuil.current, { x: 0, y: 0, duration: 0.3 });
     const i = construireIntro();
     if (!i) {
@@ -234,7 +251,7 @@ export default function Accueil() {
       intro.current?.pause(0);
       intro.current?.kill();
       intro.current = null;
-      gsap.set(toile.current, { autoAlpha: 0 });
+      gsap.set(galerie.current, { autoAlpha: 0 });
       gsap.set(seuil.current, { pointerEvents: "auto" });
       arriverRef.current();
     }, 450);
@@ -271,20 +288,29 @@ export default function Accueil() {
         Marseille · Barcelone
       </p>
 
-      {/* La toile de l'intro, au-dessus de tout (menu compris) : le logo à
-          l'encre, et la photo de la page de choix vue à travers ses
-          lettres. */}
-      <svg ref={toile} className={styles.toile} aria-hidden="true">
-        <defs>
-          <clipPath id="maison-fenetre">
-            <path data-fenetre d="" />
-          </clipPath>
-        </defs>
-        <path data-encre className={styles.encre} d="" />
-        <g clipPath="url(#maison-fenetre)">
-          <image data-photo href={fond.src} preserveAspectRatio="xMidYMid slice" />
-        </g>
-      </svg>
+      {/* L'intro : le cadre et ses tirages, au-dessus de tout (menu
+          compris) ; les deux mots de part et d'autre. */}
+      <div ref={galerie} className={styles.galerie} aria-hidden="true">
+        <div className={styles.cadre} data-cadre>
+          {TIRAGES.map((img, n) => (
+            <div key={n} className={styles.vue} data-vue>
+              <Image src={img} alt="" fill sizes="100vw" loading="eager" className={styles.photo} />
+            </div>
+          ))}
+        </div>
+        <div className={styles.mots}>
+          <span className={styles.mot} data-mot>
+            Maison
+          </span>
+          <span className={styles.ecart} data-ecart />
+          <span className={styles.mot} data-mot>
+            Barrere
+          </span>
+        </div>
+        <span className={styles.compteur} data-compteur>
+          00
+        </span>
+      </div>
     </main>
   );
 }

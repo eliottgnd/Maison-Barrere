@@ -2,159 +2,166 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #fff;
+  background: var(--creme);
   display: grid;
   place-items: center;
   overflow: hidden;
-  perspective: 1200px;
-  will-change: clip-path;
 }
 
-/* La photo est floutée à 5 px comme dans la maquette, et débordée pour
-   que le flou ne laisse pas de lisière claire aux bords. */
-.photo {
+/* --- La planche d'archives ------------------------------------------ */
+
+.planche {
   position: absolute;
-  inset: -12px;
-  filter: blur(5px);
-  will-change: transform;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  place-items: center;
+  padding: 72px 48px;
+}
+
+.case {
+  position: relative;
+  width: clamp(28px, 4.2vw, 64px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .image {
   object-fit: cover;
-}
-
-/* Le fond respire : un zoom très lent, aller et retour. */
-.respire {
-  position: absolute;
-  inset: -16px;
-  animation: respire 22s ease-in-out infinite alternate;
-}
-
-@keyframes respire {
-  from {
-    scale: 1;
-  }
-  to {
-    scale: 1.07;
-  }
-}
-
-/* La photo de la pièce survolée, posée sur le fond. */
-.fondPiece {
-  opacity: 0;
-  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.fondPiece[data-visible] {
-  opacity: 1;
-}
-
-.cartes {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: min(400px, calc(100vw - 32px));
-  transform-style: preserve-3d;
-}
-
-.carte {
-  display: flex;
-  flex-direction: column;
-  height: clamp(72px, 13.8dvh, 115px);
-  padding: 10px;
-  border-radius: 6px;
-  color: #000;
   transition:
-    background-color 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.5s ease;
 }
 
-/* Survolée, la plaque devient blanche, comme « Contact » dans la maquette. */
-.carte:hover,
-.carte:focus-visible {
-  --teinte: #fff;
-  scale: 1.015;
+/* Une pièce survolée : ses tirages s'allument, les autres s'effacent.
+   (Sur l'image : la case, elle, est animée par GSAP.) */
+.menu[data-survol] .case:not([data-allumee]) .image {
+  opacity: 0.12;
+  filter: grayscale(1);
 }
 
-.carte:focus-visible {
-  outline-offset: 4px;
+.menu[data-survol] .case[data-allumee] {
+  scale: 1.35;
 }
 
-.haut {
+/* --- L'étiquette ---------------------------------------------------- */
+
+/* Un ruban de coton blanc : bord piqué, une ombre à peine. */
+.etiquette {
+  position: relative;
+  z-index: 1;
+  width: min(540px, calc(100vw - 32px));
+  padding: 22px 26px 18px;
+  background: #fff;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.04),
+    0 24px 60px -30px rgba(0, 0, 0, 0.35);
+  outline: 1px dashed rgba(0, 0, 0, 0.14);
+  outline-offset: -7px;
+  visibility: hidden;
+}
+
+.marque {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+}
+
+.pieces {
+  list-style: none;
+  margin: 26px 0 22px;
+}
+
+.piece {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 6px 0;
+  color: #000;
+}
+
+.numero {
+  position: relative;
+  flex: none;
+  width: 22px;
+  text-align: center;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
 .titre {
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: -1px;
-  white-space: nowrap;
+  font-size: clamp(30px, 4.6vw, 52px);
+  font-weight: 510;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  transition:
+    translate 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.4s ease;
 }
 
-/* L'aperçu de la pièce, qui glisse dans la plaque au survol. */
-.apercu {
+.piece:hover .titre,
+.piece:focus-visible .titre {
+  translate: 6px 0;
+}
+
+.pieces:has(.piece:hover) .piece:not(:hover) .titre {
+  opacity: 0.3;
+}
+
+.piece[aria-current="page"] .titre {
+  opacity: 0.45;
+}
+
+/* Le cercle de crayon autour du numéro. */
+.cercle,
+.cercleChiffre {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-  width: 92px;
-  height: 58px;
-  border-radius: 3px;
-  overflow: hidden;
-  clip-path: inset(100% 0% 0% 0% round 3px);
-  transition: clip-path 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 32px;
+  translate: -50% -55%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.apercu img {
-  scale: 1.25;
-  transition: scale 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+.cercle path,
+.cercleChiffre path {
+  stroke: #000;
+  stroke-width: 1.3;
+  stroke-linecap: round;
 }
 
-.carte:hover .apercu,
-.carte:focus-visible .apercu {
-  clip-path: inset(0% 0% 0% 0% round 3px);
+.cercleChiffre {
+  width: 20px;
+  height: 19px;
 }
 
-.carte:hover .apercu img,
-.carte:focus-visible .apercu img {
-  scale: 1;
+.chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(0, 0, 0, 0.7);
 }
 
-/* La flèche sort par le coin et revient par l'autre au survol. */
-.fleche {
+.chiffre {
   position: relative;
-  display: block;
-  width: 17px;
-  height: 20px;
-  overflow: hidden;
+  min-width: 12px;
+  text-align: center;
 }
 
-.fleche svg {
-  display: block;
-}
-
-.carte:hover .fleche svg,
-.carte:focus-visible .fleche svg {
-  animation: sortie 0.6s cubic-bezier(0.77, 0, 0.18, 1);
-}
-
-@keyframes sortie {
-  0% {
-    transform: translate(0, 0);
-  }
-  45% {
-    transform: translate(120%, -120%);
-  }
-  46% {
-    transform: translate(-120%, 120%);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
-}
+/* --- Pied ------------------------------------------------------------ */
 
 .pied {
   position: absolute;
@@ -165,30 +172,25 @@
   justify-content: space-between;
   font-size: 12px;
   letter-spacing: -0.2px;
-  color: rgba(0, 0, 0, 0.6);
-}
-
-.insta {
-  transition: color 0.3s ease;
+  color: var(--ardoise);
+  visibility: hidden;
 }
 
 .insta:hover {
   color: #000;
 }
 
-@media (max-height: 640px) {
-  .apercu {
+@media (max-width: 767px) {
+  .planche {
+    grid-template-columns: repeat(5, 1fr);
+    padding: 56px 16px;
+  }
+
+  .case:nth-child(n + 26) {
     display: none;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .respire {
-    animation: none;
-  }
-
-  .carte:hover .fleche svg,
-  .carte:focus-visible .fleche svg {
-    animation: none;
+  .chiffres {
+    font-size: 9px;
   }
 }

@@ -68,20 +68,71 @@
   right: 20px;
 }
 
-/* La toile de l'intro : à l'échelle de l'écran, au-dessus de tout (menu
-   compris), et transparente aux clics. */
-.toile {
+/* L'intro : un calque plein écran au-dessus de tout (menu compris),
+   transparent aux clics. */
+.galerie {
   position: fixed;
   inset: 0;
   z-index: 120;
-  width: 100vw;
-  height: 100dvh;
-  overflow: visible;
   pointer-events: none;
   visibility: hidden;
 }
 
-.encre {
-  fill: var(--encre);
-  opacity: 0;
+/* Le cadre couvre l'écran ; c'est son clip-path, piloté par GSAP, qui
+   n'en laisse voir que la fenêtre. */
+.cadre {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(50% 50% 50% 50%);
+  will-change: clip-path;
+}
+
+.vue {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.mots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mot {
+  font-size: 36px;
+  font-weight: 510;
+  letter-spacing: -1.44px;
+  line-height: normal;
+  color: var(--encre);
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.ecart {
+  flex: none;
+  width: 12px;
+}
+
+.compteur {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+  font-variant-numeric: tabular-nums;
+  visibility: hidden;
+}
+
+@media (max-width: 767px) {
+  .mot {
+    font-size: 26px;
+  }
 }
