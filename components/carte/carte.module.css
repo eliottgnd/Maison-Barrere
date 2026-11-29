@@ -38,8 +38,8 @@
   border-radius: 6px;
 }
 
-/* La matière du papier, au-dessus des deux cartes : le grain, puis la
-   lumière des trois volets (le pli de gauche creuse, celui de droite
+/* La matière du papier, au-dessus des deux cartes : la lumière des trois
+   volets (le pli de gauche creuse, celui de droite
    bombe), comme une carte qui garde la mémoire de ses plis. */
 .matiere {
   position: absolute;
@@ -50,7 +50,6 @@
   opacity: 0;
   transition: opacity 0.9s ease;
   background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0.5  0 0 0 0 0.47  0 0 0 0 0.43  0 0 0 0.22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
     linear-gradient(
       90deg,
       rgba(255, 255, 255, 0.1) 0%,
@@ -64,9 +63,6 @@
       rgba(0, 0, 0, 0.05) calc(630 / 925 * 100% + 4%),
       rgba(255, 255, 255, 0.06) 100%
     );
-  background-size:
-    220px 220px,
-    100% 100%;
   mix-blend-mode: multiply;
 }
 

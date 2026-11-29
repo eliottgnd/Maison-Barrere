@@ -190,6 +190,9 @@
 }
 
 .piedMenu {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
   padding-top: 14px;
   font-size: 12px;
   letter-spacing: -0.2px;

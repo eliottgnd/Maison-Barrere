@@ -5,8 +5,12 @@
 }
 
 /* Les repères : le groupe de la maquette (point bleu et halo). */
+/* `position: absolute` : MapLibre place les repères ainsi ; en `relative`,
+   ils se rangeaient dans le flux et se décalaient de leur lieu. */
 .repere {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 34px;
   height: 34px;
   border-radius: 50%;

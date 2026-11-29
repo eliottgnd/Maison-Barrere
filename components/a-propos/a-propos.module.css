@@ -132,16 +132,16 @@
   position: absolute;
   top: 167px;
   left: 50%;
-  width: 374px;
+  width: 440px;
   translate: -50% 0;
   text-align: center;
-  font-size: 16px;
-  letter-spacing: -0.8px;
+  font-size: 18px;
+  letter-spacing: -0.6px;
   line-height: normal;
 }
 
 .texte p[data-espace] {
-  margin-top: 19px;
+  margin-top: 16px;
 }
 
 /* Le masque de chaque ligne laisse déborder l'ombre de l'encre. */
@@ -236,7 +236,7 @@
     width: auto;
     translate: none;
     margin-top: 32px;
-    font-size: 15px;
+    font-size: 17px;
   }
 
   .logo {

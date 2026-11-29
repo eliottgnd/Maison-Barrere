@@ -107,6 +107,11 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
   };
   cadrer();
 
+  // La carte suit la taille de son cadre (agrandissement au téléphone,
+  // fenêtre redimensionnée) : sinon le dessin et les repères se décalent.
+  const ro = new ResizeObserver(() => carte.resize());
+  ro.observe(el);
+
   /* Les couleurs de la carte de la maquette. */
   const peindre = (id: string, prop: string, valeur: string) => {
     if (carte.getLayer(id)) carte.setPaintProperty(id, prop, valeur);
@@ -173,7 +178,10 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
       carte.resize();
       cadrer();
     },
-    detruire: () => carte.remove(),
+    detruire: () => {
+      ro.disconnect();
+      carte.remove();
+    },
   };
 }
 

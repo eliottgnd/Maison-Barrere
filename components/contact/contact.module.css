@@ -104,7 +104,7 @@
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  width: 146px;
+  width: 176px;
   height: 47px;
   padding: 10px;
   border-radius: 4px;
@@ -296,4 +296,38 @@ textarea.saisie {
 
 .statut a {
   text-decoration: underline;
+}
+
+/* La pastille se déroule : une flèche qui descend doucement, et un mot
+   discret qui le dit. */
+.deroule {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  animation: invite 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes invite {
+  0%,
+  100% {
+    translate: 0 -1.5px;
+  }
+  50% {
+    translate: 0 2px;
+  }
+}
+
+.indice {
+  color: var(--ardoise);
+  transition: opacity 0.3s ease;
+}
+
+.panneau[data-ouvert] .indice {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deroule {
+    animation: none;
+  }
 }

@@ -289,6 +289,9 @@ export default function Menu() {
 
       <div className={styles.pied} data-pied>
         <span>Tableware &amp; Furniture</span>
+        <a href="https://ashenstar.fr" target="_blank" rel="noreferrer" className={styles.insta}>
+          Designé par ashenstar.fr
+        </a>
         <a href="https://instagram.com/maison_barrere" target="_blank" rel="noreferrer" className={styles.insta}>
           Instagram ↗
         </a>

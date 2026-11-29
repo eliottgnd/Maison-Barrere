@@ -7,7 +7,7 @@ import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
 import fond from "@/assets/contact/fond.jpg";
 import trait from "@/assets/contact/trait.svg";
-import dots from "@/assets/icones/dots-page-clair.svg";
+import Chevron from "@/components/nav/Chevron";
 import styles from "./contact.module.css";
 
 /* Le contact : une pastille noire posée sur un tirage, sur la table crème
@@ -108,7 +108,7 @@ export default function Contact() {
         .set(f, { autoAlpha: 0 }, 0.35)
         .to("[data-croix]", { autoAlpha: 0, rotation: -90, duration: 0.3, ease: "power2.in" }, 0)
         .to("[data-dots]", { autoAlpha: 1, rotation: 0, duration: 0.5, ease: "pose" }, 0.55)
-        .to(p, { width: 146, height: 47, borderRadius: 4, padding: "10px 10px 10px", duration: 0.8 }, 0.25)
+        .to(p, { width: 176, height: 47, borderRadius: 4, padding: "10px 10px 10px", duration: 0.8 }, 0.25)
         .to(entete.current, { height: 27, duration: 0.8 }, 0.25);
     }
     if (reduit) tl.progress(1);
@@ -198,9 +198,13 @@ export default function Contact() {
           aria-controls={`${id}-formulaire`}
           onClick={() => setOuvert((o) => !o)}
         >
-          <span>Contact</span>
+          <span>
+            Contact<span className={styles.indice}> · ouvrir</span>
+          </span>
           <span className={styles.icone} aria-hidden="true">
-            <Image src={dots} alt="" width={11.25} height={11.25} className={styles.dots} data-dots />
+            <span className={styles.deroule} data-dots>
+              <Chevron />
+            </span>
             <svg className={styles.croix} width="15" height="17" viewBox="0 0 15 17" fill="none" data-croix>
               <path d="m2.5 3.5 10 10m0-10-10 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
             </svg>
