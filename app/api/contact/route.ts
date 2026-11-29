@@ -2,16 +2,19 @@ import { NextResponse } from "next/server";
 
 /* Réception du formulaire de contact.
 
-   Le message part par e-mail via l'API REST de Resend, appelée au `fetch` :
-   pas de dépendance à installer. Trois variables d'environnement :
+   Les messages vont à Juliette (CONTACT_TO, par défaut sa boîte Gmail).
+   Deux façons de les lui faire parvenir, essayées dans cet ordre :
 
-   - RESEND_API_KEY : la clé Resend (obligatoire) ;
-   - CONTACT_TO     : la boîte qui reçoit les messages (obligatoire) ;
-   - CONTACT_FROM   : l'expéditeur, sur un domaine vérifié chez Resend
-                      (par défaut, le domaine bac à sable de Resend).
+   1. Resend, si RESEND_API_KEY est définie : l'envoi part de l'adresse
+      CONTACT_FROM (un domaine vérifié chez Resend ; par défaut, le domaine
+      bac à sable de Resend).
+   2. Sinon FormSubmit (formsubmit.co), qui ne demande ni compte ni clé.
+      Au tout premier message, FormSubmit écrit à la boîte destinataire
+      pour qu'on confirme l'adresse : il suffit de cliquer sur son lien,
+      une fois ; les messages suivants arrivent directement.
 
-   Sans clé ni destinataire, la route répond en erreur au lieu de faire
-   croire à un envoi réussi : le formulaire renvoie alors vers Instagram. */
+   Si l'envoi échoue, la route le dit au lieu de faire croire à un envoi
+   réussi : le formulaire renvoie alors vers Instagram. */
 
 export const runtime = "nodejs";
 
@@ -50,11 +53,7 @@ export async function POST(requete: Request) {
   }
 
   const cle = process.env.RESEND_API_KEY;
-  const destinataire = process.env.CONTACT_TO;
-  if (!cle || !destinataire) {
-    console.error("[contact] RESEND_API_KEY ou CONTACT_TO manquant : message non envoyé.");
-    return NextResponse.json({ erreur: "Envoi indisponible." }, { status: 503 });
-  }
+  const destinataire = process.env.CONTACT_TO ?? "barrerejuliette@gmail.com";
 
   const lignes = [
     `Nom : ${nom}`,
@@ -64,23 +63,59 @@ export async function POST(requete: Request) {
     message,
   ].join("\n");
 
+  const envoye = cle
+    ? await parResend(cle, destinataire, nom, email, lignes)
+    : await parFormSubmit(destinataire, nom, email, telephone, message);
+  if (!envoye) return NextResponse.json({ erreur: "Envoi refusé." }, { status: 502 });
+
+  return NextResponse.json({ ok: true });
+}
+
+async function parResend(cle: string, a: string, nom: string, email: string, lignes: string): Promise<boolean> {
   const reponse = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.CONTACT_FROM ?? "Maison Barrere <onboarding@resend.dev>",
-      to: [destinataire],
+      to: [a],
       reply_to: email,
       subject: `Nouveau message de ${nom}`,
       text: lignes,
       html: `<pre style="font:15px/1.5 -apple-system,Helvetica,Arial,sans-serif;white-space:pre-wrap">${echappe(lignes)}</pre>`,
     }),
   });
+  if (!reponse.ok) console.error("[contact] Resend a refusé l'envoi :", reponse.status, await reponse.text());
+  return reponse.ok;
+}
 
-  if (!reponse.ok) {
-    console.error("[contact] Resend a refusé l'envoi :", reponse.status, await reponse.text());
-    return NextResponse.json({ erreur: "Envoi refusé." }, { status: 502 });
+async function parFormSubmit(
+  a: string,
+  nom: string,
+  email: string,
+  telephone: string,
+  message: string,
+): Promise<boolean> {
+  try {
+    const reponse = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(a)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        Nom: nom,
+        "Adresse mail": email,
+        ...(telephone ? { Téléphone: telephone } : {}),
+        Message: message,
+        _replyto: email,
+        _subject: `Maison Barrere · nouveau message de ${nom}`,
+        _template: "table",
+        _captcha: "false",
+      }),
+    });
+    const corps = (await reponse.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
+    const ok = reponse.ok && String(corps.success) === "true";
+    if (!ok) console.error("[contact] FormSubmit a refusé l'envoi :", reponse.status, corps.message);
+    return ok;
+  } catch (e) {
+    console.error("[contact] FormSubmit injoignable :", e);
+    return false;
   }
-
-  return NextResponse.json({ ok: true });
 }

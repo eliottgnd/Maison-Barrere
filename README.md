@@ -58,7 +58,14 @@ chaque collaboration.
 
 ## Formulaire de contact
 
-`/api/contact` envoie le message par [Resend](https://resend.com). Copier
-`.env.example` en `.env.local` et renseigner `RESEND_API_KEY` et
-`CONTACT_TO`. Sans ces variables, le formulaire affiche un message d'échec
-qui renvoie vers Instagram.
+`/api/contact` envoie les messages à Juliette (barrerejuliette@gmail.com,
+modifiable par `CONTACT_TO`).
+
+- Sans configuration, l'envoi passe par [FormSubmit](https://formsubmit.co),
+  sans compte ni clé. Au premier message, FormSubmit écrit à la boîte
+  destinataire pour faire confirmer l'adresse : cliquer sur son lien une
+  fois, puis les messages arrivent directement.
+- Avec `RESEND_API_KEY` (et `CONTACT_FROM` sur un domaine vérifié), l'envoi
+  passe par [Resend](https://resend.com).
+
+En cas d'échec, le formulaire affiche un message qui renvoie vers Instagram.

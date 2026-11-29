@@ -22,7 +22,7 @@ type Statut = "repos" | "envoi" | "envoye" | "erreur";
 const CHAMPS = [
   { nom: "nom", label: "Nom", type: "text", indice: "Alice Paydémervey", auto: "name", requis: true },
   { nom: "email", label: "Adresse mail", type: "email", indice: "alice.paydémervey@mail.fr", auto: "email", requis: true },
-  { nom: "telephone", label: "Téléphone", type: "tel", indice: "+ 33 06 00 00 00 00", auto: "tel", requis: false },
+  { nom: "telephone", label: "Téléphone", type: "tel", indice: "+33 6 00 00 00 00", auto: "tel", requis: false },
 ] as const;
 
 export default function Contact() {
@@ -108,7 +108,7 @@ export default function Contact() {
         .set(f, { autoAlpha: 0 }, 0.35)
         .to("[data-croix]", { autoAlpha: 0, rotation: -90, duration: 0.3, ease: "power2.in" }, 0)
         .to("[data-dots]", { autoAlpha: 1, rotation: 0, duration: 0.5, ease: "pose" }, 0.55)
-        .to(p, { width: 176, height: 47, borderRadius: 4, padding: "10px 10px 10px", duration: 0.8 }, 0.25)
+        .to(p, { width: 150, height: 47, borderRadius: 4, padding: "10px 10px 10px", duration: 0.8 }, 0.25)
         .to(entete.current, { height: 27, duration: 0.8 }, 0.25);
     }
     if (reduit) tl.progress(1);
@@ -189,6 +189,10 @@ export default function Contact() {
         @maison_barrere ↗
       </a>
 
+      <p className={styles.invite} data-invite aria-hidden="true">
+        Cliquez pour écrire à l’atelier
+      </p>
+
       <div ref={panneau} className={styles.panneau} data-ouvert={ouvert || undefined} data-entree>
         <button
           ref={entete}
@@ -198,9 +202,7 @@ export default function Contact() {
           aria-controls={`${id}-formulaire`}
           onClick={() => setOuvert((o) => !o)}
         >
-          <span>
-            Contact<span className={styles.indice}> · ouvrir</span>
-          </span>
+          <span>Contact</span>
           <span className={styles.icone} aria-hidden="true">
             <span className={styles.deroule} data-dots>
               <Chevron />
