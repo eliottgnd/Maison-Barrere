@@ -39,6 +39,17 @@
 }
 
 
+.entrer {
+  grid-area: 1 / 1;
+  font-size: 16px;
+  font-weight: 510;
+  letter-spacing: -0.64px;
+  line-height: normal;
+  white-space: nowrap;
+  color: var(--ardoise);
+  visibility: hidden;
+}
+
 /* Les mentions des coins. */
 .coin {
   position: absolute;

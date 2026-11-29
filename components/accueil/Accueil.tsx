@@ -12,9 +12,9 @@ import styles from "./accueil.module.css";
 
    L'arrivée : le nom bascule lettre à lettre et sort du flou.
 
-   Le survol : le nom se change en « Entrer », ses lettres brouillées
-   jusqu'à retomber sur le mot, pendant qu'il rapetisse et prend le gris de
-   la maquette. La souris partie, il redevient le nom.
+   Le survol : le nom se floute et s'efface d'un coup, « Entrer » sort du
+   flou à sa place (les deux états de la maquette, sans l'étape à 10 %).
+   La souris partie, le nom revient.
 
    Le clic : on entre dans la maison par son nom. Le logo se pose au
    centre, la photo de la page de choix apparaît dans ses lettres, puis on
@@ -26,7 +26,6 @@ import styles from "./accueil.module.css";
 
 const NOM = "Maison Barrere";
 const STYLE_NOM = { fontSize: 36, letterSpacing: "-1.44px", color: "#0b0b0b" };
-const STYLE_ENTRER = { fontSize: 16, letterSpacing: "-0.64px", color: "#8b9aa2" };
 
 /* Le centre du « I » de MAISON, dans le repère du logo : le trait plein
    par lequel on plonge. */
@@ -48,6 +47,7 @@ export default function Accueil() {
   const racine = useRef<HTMLElement>(null);
   const seuil = useRef<HTMLButtonElement>(null);
   const titre = useRef<HTMLSpanElement>(null);
+  const entrer = useRef<HTMLSpanElement>(null);
   const toile = useRef<SVGSVGElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
   const etat = useRef<"arrivee" | "repos" | "intro">("arrivee");
@@ -58,16 +58,26 @@ export default function Accueil() {
     ouvrirRef.current = ouvrir;
   });
 
-  /* Le survol : le nom se change en « Entrer », et inversement. */
+  /* Le survol : le nom se floute et laisse « Entrer », et inversement.
+     Rapide : la main n'attend pas. */
   const survoler = (oui: boolean) => {
     if (etat.current !== "repos") return;
-    gsap.to(titre.current, {
-      ...(oui ? STYLE_ENTRER : STYLE_NOM),
-      scrambleText: { text: oui ? "Entrer" : NOM, chars: "lowerCase", speed: 0.7, revealDelay: 0.15 },
-      duration: mouvementReduit() ? 0 : 0.6,
-      ease: "power3.inOut",
+    const d = mouvementReduit() ? 0 : 1;
+    const sortant = oui ? titre.current : entrer.current;
+    const entrant = oui ? entrer.current : titre.current;
+    gsap.to(sortant, {
+      autoAlpha: 0,
+      filter: "blur(10px)",
+      scale: 0.97,
+      duration: 0.22 * d,
+      ease: "power2.in",
       overwrite: true,
     });
+    gsap.fromTo(
+      entrant,
+      { autoAlpha: 0, filter: "blur(8px)", scale: 1.03 },
+      { autoAlpha: 1, filter: "blur(0px)", scale: 1, duration: 0.32 * d, delay: 0.08 * d, ease: "power3.out", overwrite: true },
+    );
   };
 
   /* L'arrivée : découpée en lettres le temps de l'animation, puis rendue
@@ -78,6 +88,7 @@ export default function Accueil() {
     gsap.killTweensOf(el);
     el.textContent = NOM;
     gsap.set(el, { ...STYLE_NOM, autoAlpha: 1, scale: 1, filter: "none" });
+    gsap.set(entrer.current, { autoAlpha: 0 });
     etat.current = "arrivee";
     if (mouvementReduit()) {
       etat.current = "repos";
@@ -164,7 +175,7 @@ export default function Accueil() {
 
     const i = gsap.timeline({ paused: true });
     i.set(seuil.current, { pointerEvents: "none" })
-      .to(nom, { autoAlpha: 0, scale: 0.94, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, 0)
+      .to([nom, entrer.current], { autoAlpha: 0, scale: 0.94, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, 0)
       .to("[data-coin]", { autoAlpha: 0, duration: 0.4 }, 0)
       .set(svg, { autoAlpha: 1, filter: "blur(0px)" }, 0.15)
 
@@ -247,6 +258,9 @@ export default function Accueil() {
       >
         <span ref={titre} className={styles.titre} aria-hidden="true" data-entree>
           {NOM}
+        </span>
+        <span ref={entrer} className={styles.entrer} aria-hidden="true">
+          Entrer
         </span>
       </button>
 
