@@ -1,0 +1,286 @@
+.apropos {
+  min-height: 100dvh;
+  background: var(--encre);
+  overflow-x: clip;
+  /* Garde la marge haute de la pile (téléphone) à l'intérieur du fond noir. */
+  display: flow-root;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+/* --- La pile de feuilles, aux coordonnées du plateau ------------------- */
+
+.pile {
+  position: absolute;
+  inset: 0;
+}
+
+.dos,
+.feuillet,
+.page {
+  position: absolute;
+  left: 335px;
+  will-change: transform;
+}
+
+.dos {
+  top: 23px;
+  width: 574px;
+  height: 789px;
+}
+
+.feuillet {
+  top: 20px;
+  width: 610px;
+  height: 792px;
+}
+
+.parallaxe,
+.dosIncline,
+.feuilletIncline {
+  position: absolute;
+  inset: 0;
+}
+
+.dosIncline {
+  rotate: -15deg;
+}
+
+.feuilletIncline {
+  rotate: -5deg;
+  box-shadow: 3px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.page {
+  top: 23px;
+  width: 610px;
+  height: 789px;
+  overflow: hidden;
+  background: var(--creme);
+  color: #000;
+  /* Le flou d'encre de la maquette : chaque signe a son ombre portée. */
+  text-shadow: -2px -2px 7px rgba(0, 0, 0, 0.25);
+}
+
+.manifesto {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 590;
+  letter-spacing: -1px;
+  line-height: normal;
+}
+
+.numero {
+  position: absolute;
+  top: 104px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 510;
+  letter-spacing: -1px;
+  line-height: normal;
+}
+
+.perforation {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+}
+
+.texte {
+  position: absolute;
+  top: 167px;
+  left: 50%;
+  width: 374px;
+  translate: -50% 0;
+  text-align: center;
+  font-size: 16px;
+  letter-spacing: -0.8px;
+  line-height: normal;
+}
+
+.texte p[data-espace] {
+  margin-top: 19px;
+}
+
+/* Le masque de chaque ligne laisse déborder l'ombre de l'encre. */
+.ligne {
+  padding-inline: 8px;
+  margin-inline: -8px;
+}
+
+.souvenir {
+  color: var(--ardoise);
+  cursor: pointer;
+  transition: color 0.4s ease;
+}
+
+.souvenir:hover {
+  color: #5f6f78;
+}
+
+.logo {
+  position: absolute;
+  left: 219px;
+  top: 741px;
+  width: 174px;
+  height: 28px;
+  filter: drop-shadow(-2px -2px 7px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
+}
+
+/* --- Les photos du souvenir ------------------------------------------- */
+
+.souvenirs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.paysage,
+.papierPhoto,
+.juliette {
+  position: absolute;
+  width: 295px;
+  height: 383px;
+  will-change: transform;
+}
+
+.paysage {
+  left: 735px;
+  top: 291px;
+  width: 400px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: -11px 9px 200px rgba(0, 0, 0, 0.25);
+}
+
+.papierPhoto {
+  left: 619.68px;
+  top: 409.1px;
+}
+
+.juliette {
+  left: 585.54px;
+  top: 417.65px;
+}
+
+.papierIncline,
+.julietteIncline {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  box-shadow: 10px 4px 200px rgba(0, 0, 0, 0.25);
+}
+
+.papierIncline {
+  rotate: -3.27deg;
+  border-radius: 2px;
+}
+
+.julietteIncline {
+  rotate: -15deg;
+  border-radius: 12px;
+}
+
+/* --- Téléphone : la feuille prend la largeur, le texte reprend le flux -- */
+
+@media (max-width: 767px) {
+  .pile {
+    position: relative;
+    inset: auto;
+    margin: 112px 20px 64px;
+  }
+
+  .dos,
+  .feuillet {
+    inset: 0;
+    width: auto;
+    height: auto;
+  }
+
+  /* Sur une feuille haute et étroite, -15° la ferait déborder de l'écran :
+     les feuilles du dessous s'inclinent moins. */
+  .dosIncline {
+    rotate: -4deg;
+  }
+
+  .feuilletIncline {
+    rotate: -1.8deg;
+  }
+
+  .page {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    padding: 20px 22px 40px 52px;
+  }
+
+  .manifesto,
+  .numero {
+    position: static;
+  }
+
+  .numero {
+    margin-top: 40px;
+  }
+
+  .perforation {
+    left: 12px;
+    top: var(--pyp);
+  }
+
+  .texte {
+    position: static;
+    width: auto;
+    translate: none;
+    margin-top: 32px;
+    font-size: 15px;
+  }
+
+  .logo {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 56px auto 0;
+  }
+
+  .souvenirs {
+    position: fixed;
+    z-index: 50;
+  }
+
+  .paysage,
+  .papierPhoto,
+  .juliette {
+    left: 50%;
+    top: 50%;
+    width: 58vw;
+    height: auto;
+    aspect-ratio: 295 / 383;
+  }
+
+  .paysage {
+    aspect-ratio: 400 / 383;
+    width: 70vw;
+    margin: -60vw 0 0 -42vw;
+  }
+
+  .papierPhoto {
+    margin: -20vw 0 0 -22vw;
+  }
+
+  .juliette {
+    margin: -14vw 0 0 -36vw;
+  }
+}

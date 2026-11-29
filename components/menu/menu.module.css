@@ -1,0 +1,115 @@
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: 1200px;
+}
+
+/* La photo est floutée à 5 px comme dans la maquette, et légèrement
+   agrandie pour que le flou ne laisse pas de lisière claire aux bords. */
+.photo {
+  position: absolute;
+  inset: -12px;
+  filter: blur(5px);
+  will-change: transform;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.cartes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(400px, calc(100vw - 32px));
+  transform-style: preserve-3d;
+}
+
+.carte {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: clamp(72px, 13.8dvh, 115px);
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  /* Le verre : la photo floutée encore une fois derrière la carte, un liseré
+     clair sur le pourtour. */
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 30px -18px rgba(0, 0, 0, 0.35);
+  color: #000;
+  transition:
+    background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.carte:hover,
+.carte:focus-visible {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 1),
+    0 18px 40px -20px rgba(0, 0, 0, 0.45);
+}
+
+.carte:focus-visible {
+  outline-offset: 4px;
+}
+
+.titre {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+/* La flèche sort par le coin et revient par l'autre au survol. */
+.fleche {
+  position: relative;
+  display: block;
+  width: 17px;
+  height: 20px;
+  overflow: hidden;
+}
+
+.fleche svg {
+  display: block;
+}
+
+.carte:hover .fleche svg,
+.carte:focus-visible .fleche svg {
+  animation: sortie 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+@keyframes sortie {
+  0% {
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(120%, -120%);
+  }
+  46% {
+    transform: translate(-120%, 120%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte:hover .fleche svg,
+  .carte:focus-visible .fleche svg {
+    animation: none;
+  }
+}

@@ -1,73 +1,44 @@
-# React + TypeScript + Vite
+# Maison Barrere
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Site de Maison Barrere — verre, vaisselle sur mesure et mobilier en bois.
+Next.js 16 (App Router) et GSAP, d'après la maquette Figma « MaisonBarrere ».
 
-Currently, two official plugins are available:
+## Démarrer
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Pages
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Route              | Écran Figma                          |
+| ------------------ | ------------------------------------ |
+| `/`                | home, home survol ×2, Menu Anim 1 & 2 |
+| menu (superposé)   | Menu                                  |
+| `/archives`        | Archives                              |
+| `/a-propos`        | A Propos, A Propos Survol             |
+| `/ou-nous-trouver` | Où nous trouver                       |
+| `/contact`         | Contact, Contact Ouvert               |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Le menu n'est pas une route : il vit dans la mise en page racine et s'ouvre
+par-dessus l'accueil (au bout de l'intro) ou depuis la puce « Menu » de
+chaque page.
+
+## Organisation
+
+- `components/` — un dossier par écran, avec sa feuille CSS Module.
+- `components/scene/Scene.tsx` — le plateau de 1280 × 832 de la maquette,
+  mis à l'échelle de l'écran (archives, manifeste, intro).
+- `components/menu/MenuProvider.tsx` — l'état du menu et `useEntree`, qui
+  fait attendre l'entrée d'une page tant que le menu la couvre.
+- `lib/gsap.ts` — l'enregistrement des greffons GSAP (SplitText, Draggable,
+  Inertia, CustomEase) et les courbes `pose` et `bascule`.
+- `assets/` — les images exportées de Figma.
+
+## Formulaire de contact
+
+`/api/contact` envoie le message par [Resend](https://resend.com). Copier
+`.env.example` en `.env.local` et renseigner `RESEND_API_KEY` et
+`CONTACT_TO`. Sans ces variables, le formulaire affiche un message d'échec
+qui renvoie vers Instagram.

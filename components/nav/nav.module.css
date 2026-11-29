@@ -1,0 +1,103 @@
+.nav {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.puce {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 137px;
+  height: 80px;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.64px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.dots {
+  flex: none;
+  transition: transform 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+/* « Menu » : un verre fumé, qui laisse passer le fond (la photo du
+   contact, le noir du manifeste). */
+.menu {
+  min-width: 138px;
+  background: rgba(0, 0, 0, 0.1);
+  color: #000;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transition:
+    background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.menu:hover,
+.menu:focus-visible {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.menu:hover .dots,
+.menu:focus-visible .dots {
+  transform: rotate(180deg);
+}
+
+.menu:active {
+  transform: scale(0.97);
+}
+
+.page {
+  background: #000;
+  color: var(--creme);
+}
+
+.nav[data-theme="sombre"] .menu {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--creme);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.nav[data-theme="sombre"] .menu:hover,
+.nav[data-theme="sombre"] .menu:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.nav[data-theme="sombre"] .page {
+  background: var(--creme);
+  color: var(--encre);
+  filter: drop-shadow(2px 2px 50px rgba(0, 0, 0, 0.25));
+}
+
+@media (max-width: 767px) {
+  .nav {
+    top: 16px;
+    left: 16px;
+    gap: 12px;
+  }
+
+  .puce {
+    min-width: 112px;
+    height: 64px;
+  }
+
+  .menu {
+    min-width: 112px;
+  }
+
+  /* Au défilement, la puce passe sur la feuille crème du manifeste : elle
+     se fonce pour rester lisible. */
+  .nav[data-theme="sombre"] .menu {
+    background: rgba(11, 11, 11, 0.6);
+  }
+}

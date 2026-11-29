@@ -1,0 +1,222 @@
+.page {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* Le cadre a la place de la carte dans la maquette (925 px sur un écran de
+   1280 × 832), à l'échelle de l'écran. */
+.cadre {
+  position: relative;
+  width: min(calc(925 / 1280 * 100vw), calc(925 / 832 * 100dvh));
+  aspect-ratio: 925 / 386;
+  perspective: 1800px;
+}
+
+.plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 925px;
+  height: 386px;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+}
+
+:global(.js) .plan:not([data-pret]) {
+  visibility: hidden;
+}
+
+.tenue,
+.inclinaison {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.volet {
+  position: absolute;
+  top: 0;
+  height: 386px;
+  transform-style: preserve-3d;
+}
+
+.volet[data-volet="gauche"] {
+  transform-origin: 100% 50%;
+}
+
+.volet[data-volet="droite"] {
+  transform-origin: 0% 50%;
+}
+
+.recto,
+.verso {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 4px 4px 5px rgba(0, 0, 0, 0.25);
+}
+
+.volet[data-volet="gauche"] .recto,
+.volet[data-volet="gauche"] .verso {
+  border-radius: 8px 0 0 8px;
+}
+
+.volet[data-volet="droite"] .recto,
+.volet[data-volet="droite"] .verso {
+  border-radius: 0 8px 8px 0;
+}
+
+/* L'image de la carte, cadrée comme dans la maquette (112,18 % × 128,39 %,
+   décalée de -6,05 % / -14,13 %), recoupée volet par volet. */
+.image {
+  position: absolute;
+  top: -54.54px;
+  width: 1037.67px;
+  height: 495.59px;
+}
+
+.image img {
+  object-fit: cover;
+}
+
+/* L'ombre qui couvre un volet tant qu'il est replié. */
+.ombre {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ombre[data-ombre="droite"] {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15));
+}
+
+/* Le dos du papier, visible quand le volet est rabattu. */
+.verso {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(120deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.06)),
+    #f1eee6;
+}
+
+/* Les plis, tracés par la maquette comme une ligne de 386 px tournée de
+   90° avec son ombre. */
+.pli {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 386px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform: translateZ(0.5px);
+}
+
+.pliTrait {
+  position: relative;
+  flex: none;
+  width: 386px;
+  height: 0;
+  rotate: 90deg;
+}
+
+.pliImage {
+  position: absolute;
+  top: -17px;
+  left: -4.15%;
+  max-width: none;
+}
+
+/* Les repères : le groupe de la maquette (point bleu et halo) fait 34 px,
+   son halo en déborde jusqu'à 114 px. */
+.repere {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  transform: translateZ(1px);
+  border-radius: 50%;
+}
+
+.repereImage {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  max-width: none;
+  pointer-events: none;
+}
+
+.pouls {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 1.5px solid #0088ff;
+  opacity: 0;
+}
+
+.page[data-battement] .pouls {
+  animation: pouls 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.page[data-battement] .repere:nth-of-type(2n) .pouls {
+  animation-delay: 1.2s;
+}
+
+@keyframes pouls {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(5);
+    opacity: 0;
+  }
+}
+
+.ville {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 6px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #000;
+  color: var(--creme);
+  font-size: 14px;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.repere:hover .ville,
+.repere:focus-visible .ville {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+@media (max-width: 767px) {
+  .cadre {
+    width: calc(100vw - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page[data-battement] .pouls {
+    animation: none;
+  }
+}
