@@ -7,6 +7,7 @@ import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { CustomEase } from "gsap/CustomEase";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 
 /* Un seul endroit enregistre les greffons.
 
@@ -16,7 +17,7 @@ import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
    module est importé par des composants clients, que Next rend tout de
    même une fois côté serveur. */
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(SplitText, Draggable, InertiaPlugin, CustomEase, DrawSVGPlugin, MorphSVGPlugin);
+  gsap.registerPlugin(SplitText, Draggable, InertiaPlugin, CustomEase, DrawSVGPlugin, MorphSVGPlugin, ScrambleTextPlugin);
 
   /* Les deux courbes de la maison.
 

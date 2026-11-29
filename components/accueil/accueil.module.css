@@ -23,8 +23,7 @@
   outline: none;
 }
 
-.titre,
-.entrer {
+.titre {
   grid-area: 1 / 1;
   font-weight: 510;
   line-height: normal;
@@ -33,16 +32,12 @@
 
 .titre {
   perspective: 500px;
+  font-variant-ligatures: none;
   font-size: 36px;
   letter-spacing: -1.44px;
   color: var(--encre);
 }
 
-.entrer {
-  font-size: 16px;
-  letter-spacing: -0.64px;
-  color: var(--ardoise);
-}
 
 /* Les mentions des coins. */
 .coin {
@@ -75,17 +70,7 @@
   visibility: hidden;
 }
 
-.mot {
+.encre {
   fill: var(--encre);
-  fill-opacity: 0;
-  stroke: var(--encre);
-  stroke-width: 0.9;
-  stroke-linejoin: round;
-}
-
-.bloc {
-  stroke: #ffffff;
-  stroke-opacity: 0;
-  stroke-width: 1;
-  visibility: hidden;
+  opacity: 0;
 }

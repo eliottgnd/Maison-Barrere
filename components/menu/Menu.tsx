@@ -16,9 +16,9 @@ import styles from "./menu.module.css";
 
 /* La page de choix : une photo floutée et quatre plaques de verre.
 
-   Elle s'ouvre une fois, au bout de l'intro : elle naît du logo, et ses
-   quatre plaques sont les quatre mots du logo qui viennent s'y poser (voir
-   Accueil.tsx ; l'événement « maison:cartes » dit qu'ils sont arrivés).
+   Elle s'ouvre une fois, au bout de l'intro, quand on a plongé à travers
+   le logo jusqu'à sa photo (voir Accueil.tsx) ; ses plaques montent alors
+   une à une.
 
    Survoler une plaque, c'est déjà regarder dans la pièce : la photo du fond
    devient celle de la pièce, et un aperçu glisse dans la plaque. Le fond
@@ -98,35 +98,24 @@ export default function Menu() {
         };
       }
 
-      tl.set(el, { autoAlpha: 1 })
-        .fromTo(el, { clipPath: decoupe(depuis, 4) }, { clipPath: PLEIN, duration: 1.25, ease: "bascule" })
-        .fromTo(photo.current, { scale: 1.25 }, { scale: 1, duration: 1.8, ease: "pose" }, 0)
-        .fromTo(pied, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "pose" }, 0.9);
-
       if (origine === "intro") {
-        // Les plaques sont les mots du logo : elles apparaissent quand ils se
-        // posent. Si l'intro est interrompue, elles viennent quand même.
-        gsap.set(items, { autoAlpha: 0, y: 0, scale: 1, rotationX: 0 });
-        let faites = false;
-        const arrivees = () => {
-          if (faites) return;
-          faites = true;
-          montrerCartes();
-        };
-        addEventListener("maison:cartes", arrivees, { once: true });
-        const secours = window.setTimeout(arrivees, 3200);
-        return () => {
-          tl.kill();
-          clearTimeout(secours);
-          removeEventListener("maison:cartes", arrivees);
-        };
+        // Au bout de l'intro, la photo remplit déjà l'écran (on a plongé à
+        // travers le logo) : la page se pose en fondu par-dessus.
+        tl.set(el, { clipPath: PLEIN })
+          .fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power1.out" })
+          .fromTo(photo.current, { scale: 1.04 }, { scale: 1, duration: 1.6, ease: "pose" }, 0);
+      } else {
+        tl.set(el, { autoAlpha: 1 })
+          .fromTo(el, { clipPath: decoupe(depuis, 4) }, { clipPath: PLEIN, duration: 1.25, ease: "bascule" })
+          .fromTo(photo.current, { scale: 1.25 }, { scale: 1, duration: 1.8, ease: "pose" }, 0);
       }
+      tl.fromTo(pied, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "pose" }, 0.7);
 
       tl.fromTo(
         items,
         { autoAlpha: 0, y: 70, scale: 1, rotationX: -32, transformOrigin: "50% 100%" },
         { autoAlpha: 1, y: 0, rotationX: 0, duration: 1.15, ease: "pose", stagger: 0.075 },
-        0.4,
+        origine === "intro" ? 0.25 : 0.4,
       ).add(() => items[0]?.focus({ preventScroll: true }), "-=0.6");
       return () => {
         tl.kill();

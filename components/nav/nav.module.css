@@ -80,13 +80,46 @@
   backdrop-filter: url(#verre-liquide) blur(22px) saturate(1.8);
 }
 
+/* Fermée, toute la puce est le bouton ; ouverte, seul son haut. */
 .entete {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   width: 100%;
   min-width: 138px;
+  height: 80px;
   padding: 10px;
+}
+
+.panneau[data-ouvert] .entete {
+  height: 40px;
+}
+
+.panneau:active:not([data-ouvert]) {
+  scale: 0.97;
+}
+
+.panneau {
+  transition: scale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chevron {
+  flex: none;
+  margin-top: 3px;
+  transition:
+    rotate 0.6s cubic-bezier(0.77, 0, 0.18, 1),
+    translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.panneau[data-ouvert] .chevron {
+  rotate: 180deg;
+}
+
+.panneau:not([data-ouvert]):hover .chevron {
+  translate: 0 2px;
+}
+
+.entete {
   font-size: 16px;
   letter-spacing: -0.64px;
   line-height: normal;
@@ -116,7 +149,7 @@
 
 .pieces {
   list-style: none;
-  padding: 18px 10px 12px;
+  padding: 0 10px 12px;
 }
 
 .piece {

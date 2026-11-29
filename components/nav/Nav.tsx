@@ -7,7 +7,7 @@ import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { PAGES } from "@/lib/pages";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Fleche from "@/components/menu/Fleche";
-import Points from "./Points";
+import Chevron from "./Chevron";
 import styles from "./nav.module.css";
 
 /* La barre des pages.
@@ -18,7 +18,7 @@ import styles from "./nav.module.css";
    Le grand menu (les quatre plaques sur la photo) ne s'ouvre qu'une fois,
    au bout de l'intro. Ensuite, c'est la puce « Menu » elle-même qui
    s'étire : elle descend en un panneau de verre qui liste les pièces,
-   « Menu » devient « Fermer », et ses trois points s'alignent. Elle se
+   « Menu » devient « Fermer », et sa flèche se retourne. Elle se
    replie de la même façon.
 
    - Le fil : depuis un projet, une puce ramène aux archives.
@@ -149,8 +149,8 @@ export default function Nav({
     setOuvert(false);
     if (href === chemin) return;
     router.prefetch(href);
-    // Le panneau se replie, puis la page change.
-    setTimeout(() => router.push(href), mouvementReduit() ? 0 : 420);
+    // Le panneau se replie pendant que la page change.
+    router.push(href);
   };
 
   const courante = fil.length - 1;
@@ -165,7 +165,6 @@ export default function Nav({
             className={`${styles.panneau} verre`}
             data-teinte={teinte}
             data-ouvert={ouvert || undefined}
-            data-aimant
           >
             <button
               type="button"
@@ -180,7 +179,7 @@ export default function Nav({
                   Fermer
                 </span>
               </span>
-              <Points ouvert={ouvert} />
+              <Chevron className={styles.chevron} />
             </button>
 
             <ul id={`${id}-pieces`} className={styles.pieces} inert={!ouvert}>
