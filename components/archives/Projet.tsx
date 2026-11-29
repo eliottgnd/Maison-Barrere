@@ -34,7 +34,7 @@ export default function Projet({ slug }: { slug: string }) {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      const titre = SplitText.create("[data-titre]", { type: "chars", mask: "chars" });
+      const titre = SplitText.create("[data-titre]", { type: "words,chars", mask: "chars" });
       const vol = enVol();
       const t = gsap.timeline({ paused: true });
 

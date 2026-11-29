@@ -148,7 +148,7 @@ export default function Archives() {
   return (
     <main ref={racine} className={styles.archives}>
       <h1 className="sr-only">Archives</h1>
-      <Nav fil={[{ titre: "Archives" }]} />
+      <Nav fil={[{ titre: "Archives" }]} instagram={false} />
       <Scene fluide>
         <ul className={styles.table} data-table>
           {ARCHIVES.map((a) => (
