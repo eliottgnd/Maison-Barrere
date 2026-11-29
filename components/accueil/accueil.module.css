@@ -87,9 +87,16 @@
   will-change: clip-path;
 }
 
+/* Chaque tirage a la taille du cadre ouvert : on voit le verre en entier,
+   pas un détail recadré. */
 .vue {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 132px;
+  height: 176px;
+  translate: -50% -50%;
+  overflow: hidden;
   visibility: hidden;
 }
 

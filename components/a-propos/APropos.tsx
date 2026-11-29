@@ -11,10 +11,17 @@ import feuillet from "@/assets/a-propos/feuillet.jpg";
 import logo from "@/assets/a-propos/logo.png";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
-import verre from "@/assets/intro/verre.jpg";
 import ecran from "@/assets/intro/ecran.jpg";
-import fondMenu from "@/assets/menu/fond.jpg";
 import { ARCHIVES } from "@/components/archives/donnees";
+import {
+  cocktailsTable,
+  grenadeLait,
+  julietteAtelier,
+  matchaMur,
+  verreSpirale,
+  verresCouches,
+  verresFenetre,
+} from "@/lib/photos";
 import Paquets, { Vignette, type Paquet } from "./Paquets";
 import styles from "./a-propos.module.css";
 
@@ -31,9 +38,9 @@ import styles from "./a-propos.module.css";
 const image = (slug: string) => ARCHIVES.find((a) => a.slug === slug)!.image;
 
 const PAQUETS: Record<string, Paquet> = {
-  maison: { id: "maison", images: [paysage, juliette, fondMenu] },
+  maison: { id: "maison", images: [paysage, julietteAtelier, verresFenetre, juliette] },
   beauxArts: { id: "beaux-arts", images: [ecran, image("poissonnerie-kennedy"), image("exemple")] },
-  verre: { id: "verre", images: [verre, fondMenu, juliette] },
+  verre: { id: "verre", images: [cocktailsTable, grenadeLait, verreSpirale, verresCouches, matchaMur] },
   marques: { id: "marques", images: [image("longchamp"), image("jonak"), image("bus-palladium"), image("iconic-house")] },
 };
 

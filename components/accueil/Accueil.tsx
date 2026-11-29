@@ -5,14 +5,16 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { gsap, SplitText, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree, useMenu } from "@/components/menu/MenuProvider";
-import verre from "@/assets/intro/verre.jpg";
-import juliette from "@/assets/a-propos/juliette.jpg";
-import paysage from "@/assets/a-propos/paysage.jpg";
-import jonak from "@/assets/archives/jonak.jpg";
-import iconic from "@/assets/archives/iconic-house.jpg";
-import longchamp from "@/assets/archives/longchamp.jpg";
-import poissonnerie from "@/assets/archives/poissonnerie-kennedy.jpg";
-import fond from "@/assets/menu/fond.jpg";
+import {
+  cocktailsTable,
+  grenadeLait,
+  julietteAtelier,
+  verreNoirBlanc,
+  verreSatin,
+  verreSpirale,
+  verresCouches,
+  verresMarbre,
+} from "@/lib/photos";
 import styles from "./accueil.module.css";
 
 /* L'accueil : un nom au milieu d'une page crème.
@@ -35,8 +37,17 @@ import styles from "./accueil.module.css";
 
 const NOM = "Maison Barrere";
 
-/* Les tirages du folioscope. */
-const TIRAGES = [verre, juliette, paysage, jonak, iconic, longchamp, poissonnerie, fond];
+/* Les tirages du folioscope : les verres de la maison, et Juliette. */
+const TIRAGES = [
+  verresMarbre,
+  verreNoirBlanc,
+  cocktailsTable,
+  grenadeLait,
+  verreSpirale,
+  verresCouches,
+  verreSatin,
+  julietteAtelier,
+];
 
 /* Le cadre, une fois ouvert entre les deux mots. */
 const CADRE = { l: 132, h: 176 };
@@ -294,7 +305,7 @@ export default function Accueil() {
         <div className={styles.cadre} data-cadre>
           {TIRAGES.map((img, n) => (
             <div key={n} className={styles.vue} data-vue>
-              <Image src={img} alt="" fill sizes="100vw" loading="eager" className={styles.photo} />
+              <Image src={img} alt="" fill sizes="264px" loading="eager" className={styles.photo} />
             </div>
           ))}
         </div>

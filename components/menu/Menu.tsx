@@ -14,12 +14,24 @@ import poissonnerie from "@/assets/archives/poissonnerie-kennedy.jpg";
 import exemple from "@/assets/archives/exemple.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
 import paysage from "@/assets/a-propos/paysage.jpg";
-import feuillet from "@/assets/a-propos/feuillet.jpg";
-import verre from "@/assets/intro/verre.jpg";
-import ecran from "@/assets/intro/ecran.jpg";
 import carte from "@/assets/carte/carte.jpg";
 import fumee from "@/assets/contact/fond.jpg";
-import fond from "@/assets/menu/fond.jpg";
+import {
+  cocktailsTable,
+  grenadeLait,
+  julietteAtelier,
+  matchaTable,
+  verreFourrure,
+  verreGris,
+  verrePierre,
+  verreSatin,
+  verreSatinDeux,
+  verreSpirale,
+  verreTige,
+  verresFenetre,
+  verresOcre,
+  verresTorsades,
+} from "@/lib/photos";
 import styles from "./menu.module.css";
 
 /* La page de choix : une planche d'archives et une étiquette.
@@ -40,15 +52,26 @@ import styles from "./menu.module.css";
 
 const TIRAGES: Record<string, StaticImageData[]> = {
   "/archives": [jonak, longchamp, bus, iconic, poissonnerie, exemple],
-  "/a-propos": [juliette, paysage, feuillet, verre, ecran],
-  "/ou-nous-trouver": [carte],
-  "/contact": [fumee, fond],
+  "/a-propos": [
+    julietteAtelier,
+    verresTorsades,
+    cocktailsTable,
+    verresFenetre,
+    grenadeLait,
+    verreGris,
+    juliette,
+    verreSpirale,
+    verresOcre,
+    matchaTable,
+  ],
+  "/ou-nous-trouver": [carte, verreFourrure, verrePierre, paysage],
+  "/contact": [verreSatin, fumee, verreTige, verreSatinDeux],
 };
 
 /* La planche : 8 colonnes, 5 rangées, chaque case rattachée à une pièce. */
 const COLONNES = 8;
 const RANGEES = 5;
-const ORDRE = ["/archives", "/a-propos", "/archives", "/contact", "/a-propos", "/archives", "/ou-nous-trouver"];
+const ORDRE = ["/a-propos", "/archives", "/contact", "/a-propos", "/ou-nous-trouver", "/archives", "/a-propos", "/contact"];
 const PLANCHE = Array.from({ length: COLONNES * RANGEES }, (_, n) => {
   const piece = ORDRE[(n * 5 + Math.floor(n / COLONNES)) % ORDRE.length];
   const images = TIRAGES[piece];
