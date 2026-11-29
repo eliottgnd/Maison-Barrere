@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
@@ -9,13 +8,12 @@ import { PAGES } from "@/lib/pages";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Fleche from "@/components/menu/Fleche";
 import Points from "./Points";
-import dotsPageClair from "@/assets/icones/dots-page-clair.svg";
-import dotsPageSombre from "@/assets/icones/dots-page-sombre.svg";
 import styles from "./nav.module.css";
 
 /* La barre des pages.
 
-   La maquette donne deux puces : « Menu » et la pièce où l'on est.
+   La maquette donne deux puces : « Menu » et la pièce où l'on est. On ne
+   garde que « Menu » : la pièce se voit d'elle-même.
 
    Le grand menu (les quatre plaques sur la photo) ne s'ouvre qu'une fois,
    au bout de l'intro. Ensuite, c'est la puce « Menu » elle-même qui
@@ -23,8 +21,7 @@ import styles from "./nav.module.css";
    « Menu » devient « Fermer », et ses trois points s'alignent. Elle se
    replie de la même façon.
 
-   - Le fil : les pièces traversées (Archives, puis Jonak) ; les premières
-     ramènent en arrière, la dernière est la pièce courante, pleine.
+   - Le fil : depuis un projet, une puce ramène aux archives.
    - À droite, Instagram, où se passent les commandes.
 
    Chaque puce est un peu aimantée par la souris. */
@@ -217,24 +214,14 @@ export default function Nav({
           </div>
         </div>
 
-        {fil.map((e, i) =>
-          i === courante || !e.href ? (
-            <span key={e.titre} className={`${styles.puce} ${styles.page}`} aria-current="page" data-entree>
-              <span className={styles.haut}>
-                <span>{e.titre}</span>
-                <Image
-                  className={styles.dots}
-                  src={sombre ? dotsPageSombre : dotsPageClair}
-                  alt=""
-                  width={11.25}
-                  height={11.25}
-                />
-              </span>
-            </span>
-          ) : (
+        {/* Le fil : seulement les pièces d'où l'on vient (Archives, depuis un
+            projet). La pièce courante n'a plus de puce. */}
+        {fil
+          .filter((e, i) => i !== courante && e.href)
+          .map((e) => (
             <Link
               key={e.titre}
-              href={e.href}
+              href={e.href!}
               className={`${styles.puce} ${styles.lien} verre`}
               data-teinte={teinte}
               data-entree
@@ -247,8 +234,7 @@ export default function Nav({
                 </span>
               </span>
             </Link>
-          ),
-        )}
+          ))}
       </div>
 
       {instagram && (

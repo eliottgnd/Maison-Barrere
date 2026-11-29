@@ -43,10 +43,6 @@
   gap: 14px;
 }
 
-.dots {
-  flex: none;
-}
-
 /* --- Menu : une puce qui s'étire en panneau ------------------------- */
 
 /* L'emplacement garde la place de la puce fermée ; le panneau, posé
@@ -167,13 +163,6 @@
   opacity: 0.6;
 }
 
-/* --- Pièce courante : pleine, comme la maquette ---------------------- */
-
-.page {
-  background: #000;
-  color: var(--creme);
-}
-
 /* --- Étape précédente du fil : un lien de verre ---------------------- */
 
 .retour {
@@ -240,12 +229,6 @@
   border-top-color: rgba(255, 255, 255, 0.12);
 }
 
-.nav[data-theme="sombre"] .page {
-  background: var(--creme);
-  color: var(--encre);
-  filter: drop-shadow(2px 2px 50px rgba(0, 0, 0, 0.25));
-}
-
 /* --- Téléphone -------------------------------------------------------- */
 
 @media (max-width: 767px) {
@@ -263,10 +246,6 @@
     min-width: 0;
     height: 64px;
     padding: 9px;
-  }
-
-  .page {
-    min-width: 112px;
   }
 
   /* Le fil se réduit à la pièce courante ; Instagram est dans le menu. */

@@ -1,69 +1,34 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { gsap, SplitText, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree, useMenu } from "@/components/menu/MenuProvider";
-import Scene, { LARGEUR, HAUTEUR } from "@/components/scene/Scene";
-import { BARRERE, LOGO_HAUTEUR, LOGO_LARGEUR, MAISON, MOT_HAUTEUR, SIGNATURE } from "@/lib/logo";
-import ecran from "@/assets/intro/ecran.jpg";
-import papier from "@/assets/intro/papier.jpg";
-import verre from "@/assets/intro/verre.jpg";
+import { BARRERE, FURNITURE, LOGO_HAUTEUR, LOGO_LARGEUR, MAISON, TABLEWARE } from "@/lib/logo";
 import styles from "./accueil.module.css";
 
 /* L'accueil : un nom au milieu d'une page crème.
 
-   L'arrivée : un trait se trace au centre, le nom bascule dessus lettre à
-   lettre, sort du flou, et le trait se retire.
+   L'arrivée : le nom bascule lettre à lettre et sort du flou.
 
    Survolé, le nom pâlit et laisse « Entrer » (les deux états de la
    maquette).
 
-   Cliqué, l'intro. La maquette en donne deux images ; on en fait une
-   histoire, à la manière du signe d'Ashenstar qui se change en « Infos » :
+   Cliqué, le logo devient la page de choix, à la manière du signe
+   d'Ashenstar qui se change en « Infos » :
    1. le logo de la maison se trace au pinceau à la place du nom, puis
       l'encre le remplit ;
-   2. ses trois morceaux (MAISON, BARRERE, la signature) se déforment
-      chacun en une feuille de papier, qui va se poser sur la table à sa
-      place dans la maquette ;
-   3. les photos se développent sur les feuilles ;
-   4. « MAISON BARRERE » s'écrit en grand, à la verticale, puis bascule à
-      66,95° pendant que la lumière monte ;
-   5. le menu s'ouvre depuis le tirage central.
+   2. ses quatre mots (MAISON, BARRERE, TABLEWARE &, FURNITURE) se
+      condensent chacun en un bloc d'encre ;
+   3. la page de choix s'ouvre depuis le logo, et les quatre blocs vont se
+      poser là où sont ses quatre plaques, en devenant du verre ; les
+      plaques prennent le relais.
 
    Un clic pendant l'intro la presse. Refermer le menu sans choisir de
    pièce ramène ici, au nom seul. */
 
-/* Les trois feuilles, aux places des tirages de la maquette (plateau de
-   1280 × 832), avec leur inclinaison. */
-const FEUILLES = {
-  ecran: { x: 20, y: 426, l: 487, h: 644.377, angle: 4 },
-  papier: { x: 440, y: 158, l: 820, h: 653, angle: -5 },
-  verre: { x: 440, y: 20, l: 610, h: 791, angle: 0 },
-} as const;
-
-type Nom = keyof typeof FEUILLES;
-
-/* Les morceaux du logo, et la feuille que chacun devient. */
-const MORCEAUX: { nom: Nom; trace: string }[] = [
-  { nom: "ecran", trace: SIGNATURE },
-  { nom: "papier", trace: BARRERE },
-  { nom: "verre", trace: MAISON },
-];
-
-/** Le rectangle d'une feuille, tourné autour de son centre, en tracé. */
-function feuille({ x, y, l, h, angle }: (typeof FEUILLES)[Nom]): string {
-  const cx = x + l / 2;
-  const cy = y + h / 2;
-  const a = (angle * Math.PI) / 180;
-  const coin = (dx: number, dy: number) => {
-    const px = cx + dx * Math.cos(a) - dy * Math.sin(a);
-    const py = cy + dx * Math.sin(a) + dy * Math.cos(a);
-    return `${px.toFixed(1)},${py.toFixed(1)}`;
-  };
-  return `M${coin(-l / 2, -h / 2)} L${coin(l / 2, -h / 2)} L${coin(l / 2, h / 2)} L${coin(-l / 2, h / 2)} Z`;
-}
+/* Les quatre mots du logo, dans l'ordre des plaques du menu. */
+const MOTS = [MAISON, BARRERE, TABLEWARE, FURNITURE];
 
 /** Déplace et met à l'échelle un tracé du logo (commandes M, C, Z absolues). */
 function placer(trace: string, k: number, tx: number, ty: number): string {
@@ -82,7 +47,7 @@ export default function Accueil() {
   const seuil = useRef<HTMLButtonElement>(null);
   const titre = useRef<HTMLSpanElement>(null);
   const entrer = useRef<HTMLSpanElement>(null);
-  const intro = useRef<HTMLDivElement>(null);
+  const toile = useRef<SVGSVGElement>(null);
   const tl = useRef<{
     arrivee?: gsap.core.Timeline;
     survol?: gsap.core.Timeline;
@@ -107,13 +72,11 @@ export default function Accueil() {
       tl.current.sorties = e.chars;
 
       gsap.set(e.chars, { yPercent: 100, autoAlpha: 0 });
-      gsap.set("[data-marque]", { xPercent: -50, yPercent: -50, rotation: 90 });
 
-      /* L'arrivée. */
+      /* L'arrivée : le nom bascule lettre à lettre et sort du flou. */
       tl.current.arrivee = gsap
         .timeline({ paused: true })
         .set(titre.current, { autoAlpha: 1 })
-        .fromTo("[data-trait]", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "bascule" })
         .fromTo(
           lettres,
           { autoAlpha: 0, yPercent: 70, rotationX: -85, filter: "blur(8px)" },
@@ -126,10 +89,9 @@ export default function Accueil() {
             ease: "pose",
             stagger: { each: 0.045, from: "center" },
           },
-          0.45,
+          0.2,
         )
-        .to("[data-trait]", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.8, ease: "bascule" }, 1.35)
-        .fromTo("[data-coin]", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 1, ease: "pose", stagger: 0.1 }, 1.5);
+        .fromTo("[data-coin]", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 1, ease: "pose", stagger: 0.1 }, 1.1);
 
       /* Le survol, en deux temps comme la maquette : le nom pâlit à 10 %
          pendant que « Entrer » monte, puis disparaît tout à fait. */
@@ -149,100 +111,94 @@ export default function Accueil() {
   }, []);
 
   /* L'intro est construite au clic : le logo se trace là où le nom est
-     affiché, et cet endroit dépend de l'écran. */
+     affiché, et les plaques du menu ont la place que l'écran leur donne. */
   const construireIntro = () => {
-    const plateau = intro.current?.querySelector<HTMLElement>("[data-plateau-feuilles]");
+    const svg = toile.current;
     const nom = titre.current;
-    if (!plateau || !nom) return null;
+    if (!svg || !nom) return null;
+    const plaques = Array.from(document.querySelectorAll<HTMLElement>("[data-carte-menu]"));
+    if (plaques.length < MOTS.length) return null;
 
-    // Du rectangle du nom à l'écran, au repère du plateau de 1280 × 832.
-    const p = plateau.getBoundingClientRect();
-    const s = p.width / LARGEUR;
+    svg.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
+
+    // Le logo, centré sur le nom, un peu plus large que lui.
     const r = nom.getBoundingClientRect();
-    const largeur = Math.max(r.width * 1.6, 300) / s;
+    const largeur = Math.min(Math.max(r.width * 1.7, 320), innerWidth - 48);
     const k = largeur / LOGO_LARGEUR;
-    const cx = (r.left + r.width / 2 - p.left) / s;
-    const cy = (r.top + r.height / 2 - p.top) / s;
-    const tx = cx - (LOGO_LARGEUR * k) / 2;
-    const ty = cy - (LOGO_HAUTEUR * k) / 2;
+    const tx = r.left + r.width / 2 - largeur / 2;
+    const ty = r.top + r.height / 2 - (LOGO_HAUTEUR * k) / 2;
 
-    const q = (sel: string) => intro.current!.querySelectorAll<SVGPathElement | HTMLElement>(sel);
-    const formes = MORCEAUX.map((m) => {
-      const el = intro.current!.querySelector<SVGPathElement>(`[data-forme='${m.nom}']`)!;
-      el.setAttribute("d", placer(m.trace, k, tx, ty));
-      return { el, cible: feuille(FEUILLES[m.nom]) };
+    const traits = Array.from(svg.querySelectorAll<SVGPathElement>("[data-mot]"));
+    const blocs = Array.from(svg.querySelectorAll<SVGRectElement>("[data-bloc]"));
+    traits.forEach((p, n) => p.setAttribute("d", placer(MOTS[n], k, tx, ty)));
+
+    // Chaque bloc part de la boîte de son mot, et arrive sur sa plaque.
+    const departs = traits.map((p) => {
+      const b = p.getBBox();
+      const marge = Math.max(2, b.height * 0.12);
+      return { x: b.x - marge, y: b.y - marge, width: b.width + marge * 2, height: b.height + marge * 2 };
     });
-    const traits = formes.map((f) => f.el);
+    const arrivees = plaques.map((p) => {
+      const b = p.getBoundingClientRect();
+      return { x: b.left, y: b.top, width: b.width, height: b.height };
+    });
+    const centreLogo = new DOMRect(tx, ty, largeur, LOGO_HAUTEUR * k);
+
     const lettres = tl.current.lettres ?? [];
     const sorties = tl.current.sorties ?? [];
-
     const i = gsap.timeline({ paused: true });
+
     i.set(seuil.current, { pointerEvents: "none" })
+      .set(svg, { autoAlpha: 1 }, 0)
       .to(sorties, { yPercent: -100, autoAlpha: 0, duration: 0.4, ease: "power3.in", stagger: 0.025 }, 0)
       .to("[data-coin]", { autoAlpha: 0, duration: 0.4 }, 0)
-      .to(lettres, { autoAlpha: 0, filter: "blur(6px)", duration: 0.45, ease: "power2.in", stagger: { each: 0.02, from: "center" } }, 0)
-      .set(intro.current, { autoAlpha: 1 }, 0.15)
+      .to(
+        lettres,
+        { autoAlpha: 0, filter: "blur(6px)", duration: 0.45, ease: "power2.in", stagger: { each: 0.02, from: "center" } },
+        0,
+      )
 
       /* 1. Le logo se trace, puis l'encre le remplit. */
       .fromTo(
         traits,
-        { drawSVG: "0%", fillOpacity: 0, strokeOpacity: 1, fill: "#0b0b0b" },
-        { drawSVG: "100%", duration: 0.95, ease: "power1.inOut", stagger: 0.1 },
-        0.25,
+        { drawSVG: "0%", fillOpacity: 0, strokeOpacity: 1, autoAlpha: 1 },
+        { drawSVG: "100%", duration: 1, ease: "power1.inOut", stagger: 0.12 },
+        0.2,
       )
-      .to(traits, { fillOpacity: 1, duration: 0.3, ease: "power2.in" }, 1.1)
-      .to(traits, { strokeOpacity: 0, duration: 0.3 }, 1.3)
+      .to(traits, { fillOpacity: 1, duration: 0.3, ease: "power2.in" }, 1.15)
+      .to(traits, { strokeOpacity: 0, duration: 0.3 }, 1.35);
 
-      /* 2. Chaque morceau devient une feuille et va se poser à sa place. */
-      .addLabel("feuilles", 1.55);
-    formes.forEach((f, n) => {
-      i.to(
-        f.el,
-        { morphSVG: { shape: f.cible, shapeIndex: "auto" }, duration: 1.35, ease: "bascule" },
-        `feuilles+=${n * 0.12}`,
-      )
-        // Les lettres en trop ne laissent pas de fil : la feuille finale est
-        // un rectangle net.
-        .set(f.el, { attr: { d: f.cible } }, `feuilles+=${1.35 + n * 0.12}`);
-    });
-    i.to(traits, { fill: "#f1ede3", duration: 0.9, ease: "power1.inOut" }, "feuilles+=0.35")
-      .fromTo(q("[data-ombre-feuille] feDropShadow, #ombre-feuille feDropShadow"), { attr: { floodOpacity: 0 } }, { attr: { floodOpacity: 0.22 }, duration: 0.8 }, "feuilles+=0.7")
-      .fromTo("[data-voile]", { opacity: 0 }, { opacity: 0.1, duration: 1, ease: "power1.out" }, "feuilles+=0.6")
-
-      /* 3. Les photos se développent sur les feuilles. */
-      .addLabel("photos", "feuilles+=1.45")
-      .fromTo(
-        q("[data-tirage]"),
-        { autoAlpha: 0, clipPath: "inset(0% 0% 100% 0%)" },
-        { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "bascule", stagger: 0.12 },
-        "photos",
-      )
-      .fromTo(q("[data-tirage] img"), { scale: 1.18 }, { scale: 1, duration: 1.8, ease: "pose", stagger: 0.12 }, "photos")
-
-      /* 4. Le nom s'écrit à la verticale, puis bascule. */
-      .addLabel("marque", "photos+=0.55")
-      .set("[data-marque]", { autoAlpha: 1 }, "marque")
-      .fromTo(
-        "[data-marque-trait]",
-        { drawSVG: "0%", fillOpacity: 0, strokeOpacity: 1 },
-        { drawSVG: "100%", duration: 1.1, ease: "power1.inOut" },
-        "marque",
-      )
-      .to("[data-marque-trait]", { fillOpacity: 1, duration: 0.3, ease: "power2.in" }, "marque+=0.95")
-      .to("[data-marque-trait]", { strokeOpacity: 0, duration: 0.3 }, "marque+=1.2")
-      .to("[data-marque]", { rotation: 66.95, duration: 1.15, ease: "bascule" }, "marque+=1.35")
-      .to("[data-voile]", { opacity: 0.7, duration: 1.15, ease: "power2.inOut" }, "marque+=1.35")
-      .to(q("[data-tirage], [data-ombre-feuille]"), { scale: 1.02, transformOrigin: "50% 50%", duration: 1.6, ease: "power1.inOut" }, "marque+=1.2")
-
-      /* 5. Le menu s'ouvre depuis le tirage central. */
-      .call(
-        () => {
-          const v = intro.current?.querySelector("[data-tirage='verre']");
-          ouvrirRef.current("intro", v?.getBoundingClientRect() ?? null);
+    /* 2. Chaque mot se condense en un bloc d'encre, de gauche à droite. */
+    blocs.forEach((b, n) => {
+      const d = departs[n];
+      i.fromTo(
+        b,
+        {
+          attr: { x: d.x, y: d.y, width: 0, height: d.height, rx: 2 },
+          fill: "#0b0b0b",
+          fillOpacity: 1,
+          strokeOpacity: 0,
+          autoAlpha: 1,
         },
-        [],
-        "marque+=2.05",
-      );
+        { attr: { width: d.width }, duration: 0.42, ease: "power3.inOut" },
+        1.55 + n * 0.08,
+      ).set(traits[n], { autoAlpha: 0 }, 1.97 + n * 0.08);
+    });
+
+    /* 3. La page de choix s'ouvre depuis le logo ; les blocs volent vers
+       les plaques et deviennent du verre. */
+    i.call(() => ouvrirRef.current("intro", centreLogo), [], 2.15);
+    blocs.forEach((b, n) => {
+      const a = arrivees[n];
+      i.to(
+        b,
+        { attr: { x: a.x, y: a.y, width: a.width, height: a.height, rx: 6 }, duration: 1.1, ease: "bascule" },
+        2.3 + n * 0.07,
+      ).to(b, { fill: "#ffffff", fillOpacity: 0.35, strokeOpacity: 0.7, duration: 0.7, ease: "power1.inOut" }, 2.6 + n * 0.07);
+    });
+    i.call(() => dispatchEvent(new Event("maison:cartes")), [], 3.55)
+      .to(blocs, { autoAlpha: 0, duration: 0.35, ease: "power1.out" }, 3.6)
+      .set(svg, { autoAlpha: 0 });
     return i;
   };
 
@@ -277,6 +233,7 @@ export default function Accueil() {
       i?.pause(0);
       i?.kill();
       tl.current.intro = undefined;
+      gsap.set(toile.current, { autoAlpha: 0 });
       tl.current.survol?.pause(0);
       tl.current.arrivee?.play(0);
     }, 450);
@@ -307,10 +264,13 @@ export default function Accueil() {
     }
     tl.current.intro = i;
     i.play(0);
+    // Un clic pendant l'intro la presse.
+    const presser = () => {
+      if (i.isActive()) i.timeScale(3);
+    };
+    setTimeout(() => addEventListener("pointerdown", presser, { once: true }), 300);
+    i.eventCallback("onComplete", () => removeEventListener("pointerdown", presser));
   };
-
-  /* Un clic pendant l'intro la presse. */
-  const presser = () => tl.current.intro?.timeScale(3.5);
 
   return (
     <main ref={racine} className={styles.accueil}>
@@ -327,7 +287,6 @@ export default function Accueil() {
         onBlur={() => survoler(false)}
         onClick={entrerDansLaMaison}
       >
-        <span className={styles.trait} data-trait aria-hidden="true" />
         <span ref={titre} className={styles.titre} aria-hidden="true" data-entree>
           Maison Barrere
         </span>
@@ -343,54 +302,16 @@ export default function Accueil() {
         Marseille · Barcelone
       </p>
 
-      <div ref={intro} className={styles.intro} aria-hidden="true" onClick={presser}>
-        <Scene mode="couvrir" foyer={[0.5, 0.5]}>
-          <div className={styles.calque} data-plateau-feuilles>
-            {/* Les feuilles : d'abord le logo, puis du papier. */}
-            <svg className={styles.feuilles} width={LARGEUR} height={HAUTEUR} viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`}>
-              <defs>
-                <filter id="ombre-feuille" x="-10%" y="-10%" width="120%" height="125%">
-                  <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#000" floodOpacity="0.22" />
-                </filter>
-              </defs>
-              {MORCEAUX.map((m) => (
-                <g key={m.nom} filter="url(#ombre-feuille)" data-ombre-feuille>
-                  <path data-forme={m.nom} className={styles.forme} d="" />
-                </g>
-              ))}
-            </svg>
-          </div>
-          <div className={styles.ecran} data-tirage="ecran">
-            <div className={styles.incline}>
-              <Image src={ecran} alt="" fill sizes="490px" className={styles.photo} />
-            </div>
-          </div>
-          <div className={styles.papier} data-tirage="papier">
-            <div className={styles.incline}>
-              <Image src={papier} alt="" fill sizes="820px" className={styles.photo} />
-            </div>
-          </div>
-          <div className={styles.verre} data-tirage="verre">
-            <Image src={verre} alt="" fill sizes="610px" className={styles.photo} />
-          </div>
-        </Scene>
-        <div className={styles.voile} data-voile />
-        <div className={styles.marqueCadre}>
-          <Scene mode="couvrir" foyer={[0.5, 0.5]} className={styles.marqueScene}>
-            <svg
-              className={styles.marque}
-              data-marque
-              width="791"
-              height={(791 * MOT_HAUTEUR) / LOGO_LARGEUR}
-              viewBox={`0 0 ${LOGO_LARGEUR} ${MOT_HAUTEUR}`}
-              aria-hidden="true"
-            >
-              <path data-marque-trait className={styles.marqueTrait} d={`${MAISON} ${BARRERE}`} />
-            </svg>
-          </Scene>
-        </div>
-        <div className={styles.grain} />
-      </div>
+      {/* La toile de l'intro, à l'échelle de l'écran et au-dessus de tout,
+          menu compris : le logo, puis ses quatre blocs. */}
+      <svg ref={toile} className={styles.toile} aria-hidden="true">
+        {MOTS.map((_, n) => (
+          <path key={n} data-mot={n} className={styles.mot} d="" />
+        ))}
+        {MOTS.map((_, n) => (
+          <rect key={n} data-bloc={n} className={styles.bloc} x="0" y="0" width="0" height="0" rx="0" />
+        ))}
+      </svg>
     </main>
   );
 }
