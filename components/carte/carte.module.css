@@ -334,10 +334,6 @@
   top: 50%;
   width: 230px;
   translate: -50% -50%;
-  overflow: visible;
-  fill: #efebe2;
-  filter: drop-shadow(-0.8px -0.8px 0 rgba(255, 255, 255, 0.95)) drop-shadow(1px 1.2px 0.7px rgba(70, 55, 30, 0.42))
-    drop-shadow(0 0 1.5px rgba(70, 55, 30, 0.08));
 }
 
 .page[data-pliee] .inclinaison {

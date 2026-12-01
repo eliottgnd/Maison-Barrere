@@ -13,7 +13,6 @@
   overflow-x: clip;
   display: grid;
   place-items: center;
-  font-family: "EB Garamond Variable", "EB Garamond", Garamond, "Times New Roman", serif;
   color: var(--encre-livre);
 }
 
@@ -36,8 +35,9 @@
   height: calc(var(--l) * 1.4);
   transform-style: preserve-3d;
   cursor: pointer;
-  font-size: calc(var(--l) * 0.032);
-  line-height: 1.25;
+  font-size: calc(var(--l) * 0.029);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
 
 /* L'ombre du livre sur la table. */
@@ -110,10 +110,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 38%;
+  width: 46%;
   translate: -50% -50%;
-  fill: var(--papier);
-  filter: drop-shadow(-0.6px -0.6px 0 #fff) drop-shadow(0.8px 0.9px 0.5px rgba(70, 55, 30, 0.3));
 }
 
 .feuille {
@@ -196,24 +194,23 @@
   position: absolute;
   margin: 0;
   white-space: nowrap;
-  letter-spacing: 0.005em;
 }
 
 .cap {
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  font-size: 0.86em;
-  font-weight: 560;
+  letter-spacing: 0.02em;
+  font-size: 0.82em;
+  font-weight: 500;
 }
 
 .grand {
   font-size: 2.3em;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.05em;
   line-height: 1;
 }
 
 .italique {
-  font-style: italic;
+  color: var(--gris-label);
 }
 
 .lien {
@@ -231,8 +228,8 @@
 .folio {
   position: absolute;
   bottom: 5.5%;
-  font-size: 0.85em;
-  letter-spacing: 0.04em;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
 }
 
 .contenu[data-cote="droite"] .folio {
@@ -256,31 +253,26 @@
 }
 
 .titreLivre {
-  top: 36%;
-  text-transform: uppercase;
-  letter-spacing: 0.32em;
-  font-size: 1.05em;
-  font-weight: 560;
+  top: 37%;
+  font-size: 2em;
+  letter-spacing: -0.05em;
+  line-height: 1;
 }
 
 .sousTitre {
-  top: 41%;
-  font-style: italic;
-  font-size: 1.05em;
+  top: calc(37% + 2.6em);
+  color: var(--gris-label);
 }
 
 .lieuxLivre {
   bottom: 9%;
-  font-size: 0.8em;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.85em;
 }
 
 .indice {
   bottom: 4.5%;
-  font-style: italic;
-  font-size: 0.85em;
-  opacity: 0.5;
+  font-size: 0.8em;
+  color: var(--gris-label);
 }
 
 /* Une vignette posée dans une page de texte. */
@@ -296,8 +288,8 @@
 
 .vignette figcaption {
   margin-top: 0.7em;
-  font-style: italic;
-  font-size: 0.85em;
+  font-size: 0.8em;
+  color: var(--gris-label);
 }
 
 /* Les pages de photo : un aplat de couleur, un petit tirage au centre. */
@@ -306,10 +298,8 @@
   top: 6%;
   right: 9%;
   margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.78em;
-  font-weight: 560;
+  font-size: 0.85em;
+  font-weight: 500;
 }
 
 .contenu[data-cote="gauche"] .enTete {
@@ -331,8 +321,8 @@
   left: 27%;
   top: calc(30% + 46% * 1.25 / 1.4 + 2%);
   margin: 0;
-  font-style: italic;
-  font-size: 0.85em;
+  font-size: 0.8em;
+  opacity: 0.75;
 }
 
 /* Le colophon, en dernière page. */
@@ -356,7 +346,7 @@
 
 .colophon {
   top: 52%;
-  font-style: italic;
+  color: var(--gris-label);
 }
 
 .colophonBas {
@@ -369,23 +359,27 @@
 .pied {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   font-size: 14px;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.4px;
 }
 
+/* Les flèches : les puces de verre de la barre. */
 .fleche {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-size: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: #000;
   transition:
-    background-color 0.3s ease,
+    scale 0.4s cubic-bezier(0.16, 1, 0.3, 1),
     opacity 0.3s ease;
 }
 
 .fleche:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.06);
+  scale: 1.06;
 }
 
 .fleche:disabled {

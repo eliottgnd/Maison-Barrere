@@ -2,12 +2,11 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
-import "@fontsource-variable/eb-garamond";
-import "@fontsource-variable/eb-garamond/wght-italic.css";
 import Link from "next/link";
 import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
+import LogoEmbosse from "@/components/logo/LogoEmbosse";
 import { BARRERE, LOGO_HAUTEUR, LOGO_LARGEUR, MAISON, SIGNATURE } from "@/lib/logo";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
@@ -20,7 +19,8 @@ import styles from "./a-propos.module.css";
    ouvert sur la table, des pages blanches presque vides, le texte posé en
    cascade comme dans « Un coup de dés » de Mallarmé, des pages de photo sur
    un aplat de couleur, les numéros de page en pied, et le texte du verso
-   qui transparaît un peu à travers le papier.
+   qui transparaît un peu à travers le papier. La typographie et les
+   boutons restent ceux du reste du site : SF Pro, les puces de verre.
 
    Le livre se feuillette : un clic sur la page de droite (ou la flèche →)
    tourne la page, un clic sur celle de gauche revient. Au téléphone, les
@@ -383,7 +383,7 @@ export default function APropos() {
         <div ref={livre} className={styles.livre} onClick={cliquer} data-entree>
           {/* La garde de gauche, et celle de droite sous les feuilles. */}
           <div className={`${styles.garde} ${styles.gardeGauche}`} aria-hidden="true">
-            <Logo className={styles.logoGarde} />
+            <LogoEmbosse className={styles.logoGarde} largeur={205} fond="#f3f1ea" />
           </div>
           <div className={`${styles.garde} ${styles.gardeDroite}`} aria-hidden="true" />
 
@@ -415,7 +415,7 @@ export default function APropos() {
         </div>
 
         <div className={styles.pied} data-pied>
-          <button type="button" className={styles.fleche} onClick={() => tourner(-1)} disabled={etale === 0} aria-label="Page précédente">
+          <button type="button" className={`${styles.fleche} verre`} data-teinte="fume" onClick={() => tourner(-1)} disabled={etale === 0} aria-label="Page précédente">
             ←
           </button>
           <span className={styles.compteur} aria-live="polite">
@@ -429,7 +429,7 @@ export default function APropos() {
               ))}
             <span className={styles.total}> / {String(PAGES.length).padStart(2, "0")}</span>
           </span>
-          <button type="button" className={styles.fleche} onClick={() => tourner(1)} disabled={etale === N} aria-label="Page suivante">
+          <button type="button" className={`${styles.fleche} verre`} data-teinte="fume" onClick={() => tourner(1)} disabled={etale === N} aria-label="Page suivante">
             →
           </button>
         </div>

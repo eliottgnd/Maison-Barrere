@@ -8,7 +8,7 @@ import Nav from "@/components/nav/Nav";
 import carte from "@/assets/carte/carte.jpg";
 import pli from "@/assets/carte/pli.svg";
 import repere from "@/assets/carte/repere.svg";
-import { BARRERE, LOGO_HAUTEUR, LOGO_LARGEUR, MAISON, SIGNATURE } from "@/lib/logo";
+import LogoEmbosse from "@/components/logo/LogoEmbosse";
 import CarteVivante, { type Lieu, type Poignee } from "./CarteVivante";
 import styles from "./carte.module.css";
 
@@ -331,17 +331,7 @@ export default function Carte() {
                         carte pliée, la couverture, avec le logo embossé. */}
                     {v.cote === "droite" && (
                       <div className={styles.verso}>
-                        <svg
-                          className={styles.logo}
-                          viewBox={`0 0 ${LOGO_LARGEUR} ${LOGO_HAUTEUR}`}
-                          role="img"
-                          aria-label="Maison Barrere"
-                          data-logo
-                        >
-                          <path d={MAISON} />
-                          <path d={BARRERE} />
-                          <path d={SIGNATURE} />
-                        </svg>
+                        <LogoEmbosse className={styles.logo} largeur={230} fond="#e9e5db" label="Maison Barrere" />
                       </div>
                     )}
                   </div>
