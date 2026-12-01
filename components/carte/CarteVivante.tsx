@@ -34,6 +34,8 @@ export type Lieu = {
 
 export type Poignee = {
   aller: (l: Lieu | null) => void;
+  /** Referme la fiche ouverte, s'il y en a une. */
+  fermer: () => void;
   redimensionner: () => void;
   recadrer: () => void;
   detruire: () => void;
@@ -159,6 +161,8 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
   // Les crédits restent repliés derrière leur « i ».
   el.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
 
+  const bulles: maplibregl.Popup[] = [];
+  const fermer = () => bulles.forEach((b) => b.isOpen() && b.remove());
   for (const l of lieux) {
     const point = document.createElement("button");
     point.type = "button";
@@ -168,14 +172,18 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
     const bulle = new maplibregl.Popup({ offset: 22, closeButton: false, className: styles.bulle, maxWidth: "240px" }).setHTML(
       fiche(l),
     );
+    bulles.push(bulle);
     new maplibregl.Marker({ element: point }).setLngLat([l.lng, l.lat]).setPopup(bulle).addTo(carte);
   }
 
   return {
-    aller: (l) =>
-      l
-        ? carte.flyTo({ center: [l.lng, l.lat], zoom: l.zoom, duration: 2600, essential: true })
-        : carte.flyTo({ ...vue, duration: 2200, essential: true }),
+    // Changer de vue referme la fiche ouverte : elle ne suit pas le voyage.
+    aller: (l) => {
+      fermer();
+      if (l) carte.flyTo({ center: [l.lng, l.lat], zoom: l.zoom, duration: 2600, essential: true });
+      else carte.flyTo({ ...vue, duration: 2200, essential: true });
+    },
+    fermer,
     redimensionner: () => carte.resize(),
     recadrer: () => {
       carte.resize();
@@ -194,6 +202,7 @@ async function avecMapLibre(el: HTMLElement, lieux: Lieu[]): Promise<Poignee> {
 type MapKit = {
   Map: new (el: HTMLElement, o: object) => {
     addAnnotations: (a: unknown[]) => void;
+    selectedAnnotation: unknown;
     setRegionAnimated: (r: unknown, animer?: boolean) => void;
     destroy: () => void;
   };
@@ -251,8 +260,12 @@ async function avecMapKit(el: HTMLElement, lieux: Lieu[], jeton: string): Promis
   );
   return {
     aller: (l) => {
+      carte.selectedAnnotation = null;
       const d = l ? 360 / 2 ** l.zoom : 0;
       carte.setRegionAnimated(l ? region(l.lat, l.lng, d * 0.6, d) : ensemble, true);
+    },
+    fermer: () => {
+      carte.selectedAnnotation = null;
     },
     redimensionner: () => {},
     recadrer: () => {},

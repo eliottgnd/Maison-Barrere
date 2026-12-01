@@ -149,6 +149,7 @@ export default function Carte() {
     const r = racine.current;
     if (!c || !r) return;
     geste.current?.kill();
+    poignee.current?.fermer();
     setPliee(true);
     setLibre(false);
     const d = mouvementReduit() ? 0 : 1;
