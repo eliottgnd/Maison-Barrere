@@ -6,8 +6,7 @@ import Link from "next/link";
 import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
-import LogoEmbosse from "@/components/logo/LogoEmbosse";
-import { BARRERE, LOGO_HAUTEUR, LOGO_LARGEUR, MAISON, SIGNATURE } from "@/lib/logo";
+import logo from "@/assets/a-propos/logo.png";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
 import { grenadeLait, verreNoirBlanc, verresOcre } from "@/lib/photos";
@@ -148,13 +147,12 @@ const PAGES: Page[] = [
 const FEUILLES = Array.from({ length: PAGES.length / 2 }, (_, i) => ({ recto: 2 * i, verso: 2 * i + 1 }));
 const N = FEUILLES.length;
 
+/* Le logo d'origine de la maison, tel quel. */
 function Logo({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox={`0 0 ${LOGO_LARGEUR} ${LOGO_HAUTEUR}`} role="img" aria-label="Maison Barrere, Tableware & Furniture">
-      <path d={MAISON} />
-      <path d={BARRERE} />
-      <path d={SIGNATURE} />
-    </svg>
+    <div className={className}>
+      <Image src={logo} alt="Maison Barrere, Tableware & Furniture" fill sizes="240px" className={styles.logoImage} />
+    </div>
   );
 }
 
@@ -405,7 +403,7 @@ export default function APropos() {
         <div ref={livre} className={styles.livre} onClick={cliquer} data-entree>
           {/* La garde de gauche, et celle de droite sous les feuilles. */}
           <div className={`${styles.garde} ${styles.gardeGauche}`} aria-hidden="true">
-            <LogoEmbosse className={styles.logoGarde} largeur={205} fond="#f3f1ea" />
+            <Logo className={styles.logoGarde} />
           </div>
           <div className={`${styles.garde} ${styles.gardeDroite}`} aria-hidden="true" />
 

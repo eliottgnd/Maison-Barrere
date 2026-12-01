@@ -110,8 +110,13 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 46%;
+  width: 40%;
+  aspect-ratio: 1200 / 201;
   translate: -50% -50%;
+}
+
+.logoImage {
+  object-fit: contain;
 }
 
 .feuille {
@@ -304,9 +309,9 @@
   position: absolute;
   left: 50%;
   top: 40%;
-  width: 36%;
+  width: 40%;
+  aspect-ratio: 1200 / 201;
   translate: -50% 0;
-  fill: var(--encre-livre);
 }
 
 .colophon,
