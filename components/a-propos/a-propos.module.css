@@ -152,32 +152,6 @@
   background: linear-gradient(270deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 60%, rgba(255, 255, 255, 0.1));
 }
 
-/* Le verso qui transparaît, à l'envers, comme sur du papier fin. */
-.transparence {
-  position: absolute;
-  inset: 0;
-  transform: scaleX(-1);
-  opacity: 0.055;
-  pointer-events: none;
-  filter: blur(0.3px);
-}
-
-/* Seule l'encre traverse : ni les photos ni les aplats. */
-.transparence .contenu {
-  background: none !important;
-}
-
-.transparence .tirage,
-.transparence .vignetteImage,
-.transparence .legende,
-.transparence .enTete,
-.transparence .folio {
-  visibility: hidden;
-}
-
-.transparence .logoLivre {
-  opacity: 0.45;
-}
 
 /* --- La page ------------------------------------------------------------ */
 
@@ -364,26 +338,30 @@
   letter-spacing: -0.4px;
 }
 
-/* Les flèches : les puces de verre de la barre. */
+/* Les flèches : nues, un trait fin qui glisse vers où l'on va. */
 .fleche {
   display: grid;
   place-items: center;
   width: 44px;
   height: 36px;
-  border-radius: 12px;
-  font-size: 15px;
   color: #000;
-  transition:
-    scale 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.3s ease;
+  transition: opacity 0.3s ease;
 }
 
-.fleche:hover:not(:disabled) {
-  scale: 1.06;
+.icone {
+  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fleche[data-sens="apres"]:hover:not(:disabled) .icone {
+  translate: 4px 0;
+}
+
+.fleche[data-sens="avant"]:hover:not(:disabled) .icone {
+  translate: -4px 0;
 }
 
 .fleche:disabled {
-  opacity: 0.25;
+  opacity: 0.2;
   cursor: default;
 }
 
@@ -420,7 +398,6 @@
 
   .livre::before,
   .garde,
-  .transparence,
   .ombreTour,
   .pied {
     display: none;
@@ -433,6 +410,7 @@
     display: grid;
     gap: 16px;
     transform: none !important;
+    visibility: visible !important;
   }
 
   .face {

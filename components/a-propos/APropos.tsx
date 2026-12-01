@@ -18,9 +18,8 @@ import styles from "./a-propos.module.css";
    D'après les inspirations envoyées par Juliette : un livre de poésie
    ouvert sur la table, des pages blanches presque vides, le texte posé en
    cascade comme dans « Un coup de dés » de Mallarmé, des pages de photo sur
-   un aplat de couleur, les numéros de page en pied, et le texte du verso
-   qui transparaît un peu à travers le papier. La typographie et les
-   boutons restent ceux du reste du site : SF Pro, les puces de verre.
+   un aplat de couleur, les numéros de page en pied. La typographie reste
+   celle du reste du site, SF Pro ; les flèches sont nues, sans bordure.
 
    Le livre se feuillette : un clic sur la page de droite (ou la flèche →)
    tourne la page, un clic sur celle de gauche revient. Au téléphone, les
@@ -159,7 +158,16 @@ function Logo({ className }: { className?: string }) {
   );
 }
 
-function Contenu({ n, transparence = false }: { n: number; transparence?: boolean }) {
+function FlecheLivre({ sens }: { sens: 1 | -1 }) {
+  return (
+    <svg className={styles.icone} width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true" style={sens === -1 ? { scale: "-1 1" } : undefined}>
+      <path d="M1 6h19" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      <path d="M15 1.2 20.2 6 15 10.8" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Contenu({ n }: { n: number }) {
   const p = PAGES[n];
   const numero = String(n + 1).padStart(2, "0");
   const cote = n % 2 === 0 ? "droite" : "gauche";
@@ -177,11 +185,9 @@ function Contenu({ n, transparence = false }: { n: number; transparence?: boolea
         <p className={styles.lieuxLivre} data-ligne>
           Marseille · Barcelone
         </p>
-        {!transparence && (
-          <p className={styles.indice} data-ligne aria-hidden="true">
-            tourner la page →
-          </p>
-        )}
+        <p className={styles.indice} data-ligne aria-hidden="true">
+          tourner la page →
+        </p>
       </>
     );
   } else if (p.type === "colophon") {
@@ -193,7 +199,7 @@ function Contenu({ n, transparence = false }: { n: number; transparence?: boolea
           <br />
           et mobilier en bois.
         </p>
-        <p className={styles.colophonBas}>{transparence ? "Écrire à l’atelier" : lien("/contact", "Écrire à l’atelier")}</p>
+        <p className={styles.colophonBas}>{lien("/contact", "Écrire à l’atelier")}</p>
       </>
     );
   } else if (p.type === "photo") {
@@ -203,7 +209,7 @@ function Contenu({ n, transparence = false }: { n: number; transparence?: boolea
           {p.titre}
         </p>
         <div className={styles.tirage}>
-          <Image src={p.image} alt={transparence ? "" : p.legende} fill sizes="(max-width: 767px) 60vw, 20vw" className={styles.photo} />
+          <Image src={p.image} alt={p.legende} fill sizes="(max-width: 767px) 60vw, 20vw" className={styles.photo} />
         </div>
         <p className={styles.legende} style={{ color: p.encre }}>
           {p.legende}
@@ -220,13 +226,13 @@ function Contenu({ n, transparence = false }: { n: number; transparence?: boolea
             style={{ left: `${l.x}%`, top: `${l.y}%` }}
             data-ligne
           >
-            {transparence && typeof l.t !== "string" ? " " : l.t}
+            {l.t}
           </p>
         ))}
         {p.photo && (
           <figure className={styles.vignette} style={{ left: `${p.photo.x}%`, top: `${p.photo.y}%`, width: `${p.photo.largeur}%` }} data-ligne>
             <div className={styles.vignetteImage} style={{ aspectRatio: `${p.photo.image.width} / ${p.photo.image.height}` }}>
-              <Image src={p.photo.image} alt={transparence ? "" : p.photo.legende ?? ""} fill sizes="(max-width: 767px) 50vw, 18vw" className={styles.photo} />
+              <Image src={p.photo.image} alt={p.photo.legende ?? ""} fill sizes="(max-width: 767px) 50vw, 18vw" className={styles.photo} />
             </div>
             {p.photo.legende && <figcaption>{p.photo.legende}</figcaption>}
           </figure>
@@ -273,9 +279,20 @@ export default function APropos() {
 
   /* Les feuilles s'empilent : à droite, la première au-dessus ; à gauche,
      la dernière tournée au-dessus. */
+  /* Chaque feuille a aussi sa hauteur dans la pile (z), car Safari ne suit
+     pas toujours z-index entre des plans en 3D ; et seules les feuilles
+     proches de la double page ouverte sont affichées, pour qu'aucune page
+     du dessous ne puisse reparaître au travers. */
+  const vol = useRef(new Set<number>());
+  const hauteur = (i: number, t: number) => (i < t ? i + 1 : N - i) * 0.4;
   const empiler = useCallback(() => {
+    const t = tournees.current;
     feuilles.current.forEach((f, i) => {
-      if (f) f.style.zIndex = String(i < tournees.current ? i + 1 : N - i);
+      if (!f) return;
+      f.style.zIndex = String(i < t ? i + 1 : N - i);
+      if (vol.current.has(i)) return;
+      const proche = i >= t - 2 && i <= t + 1;
+      gsap.set(f, { z: hauteur(i, t), visibility: proche ? "visible" : "hidden" });
     });
   }, []);
 
@@ -290,20 +307,25 @@ export default function APropos() {
       tournees.current = cible;
       setEtale(cible);
       enCours.current += 1;
+      vol.current.add(i);
+      empiler();
       f.style.zIndex = String(N + 2);
+      gsap.set(f, { visibility: "visible" });
       const d = mouvementReduit() ? 0.01 : 1;
       const ombre = f.querySelectorAll("[data-ombre-tour]");
       gsap
         .timeline({
           onComplete: () => {
             enCours.current -= 1;
+            vol.current.delete(i);
             empiler();
           },
         })
         .to(f, { rotationY: sens === 1 ? -180 : 0, duration: 1.15 * d, ease: "bascule", overwrite: true }, 0)
         .fromTo(ombre, { opacity: 0 }, { opacity: 1, duration: 0.55 * d, ease: "power1.in", yoyo: true, repeat: 1 }, 0)
         // la page se soulève un peu au milieu du geste
-        .to(f, { z: 30, duration: 0.55 * d, ease: "power1.out", yoyo: true, repeat: 1 }, 0);
+        .to(f, { z: 30, duration: 0.55 * d, ease: "power1.out" }, 0)
+        .to(f, { z: hauteur(i, cible), duration: 0.6 * d, ease: "power1.in" }, 0.55 * d);
     },
     [empiler],
   );
@@ -398,16 +420,10 @@ export default function APropos() {
             >
               <div className={`${styles.face} ${styles.recto}`} inert={!telephone && i !== etale}>
                 <Contenu n={f.recto} />
-                <div className={styles.transparence} aria-hidden="true">
-                  <Contenu n={f.verso} transparence />
-                </div>
                 <div className={styles.ombreTour} data-ombre-tour />
               </div>
               <div className={`${styles.face} ${styles.verso}`} inert={!telephone && i !== etale - 1}>
                 <Contenu n={f.verso} />
-                <div className={styles.transparence} aria-hidden="true">
-                  <Contenu n={f.recto} transparence />
-                </div>
                 <div className={styles.ombreTour} data-ombre-tour />
               </div>
             </div>
@@ -415,8 +431,8 @@ export default function APropos() {
         </div>
 
         <div className={styles.pied} data-pied>
-          <button type="button" className={`${styles.fleche} verre`} data-teinte="fume" onClick={() => tourner(-1)} disabled={etale === 0} aria-label="Page précédente">
-            ←
+          <button type="button" className={styles.fleche} data-sens="avant" onClick={() => tourner(-1)} disabled={etale === 0} aria-label="Page précédente">
+            <FlecheLivre sens={-1} />
           </button>
           <span className={styles.compteur} aria-live="polite">
             {[gauche, droite]
@@ -429,8 +445,8 @@ export default function APropos() {
               ))}
             <span className={styles.total}> / {String(PAGES.length).padStart(2, "0")}</span>
           </span>
-          <button type="button" className={`${styles.fleche} verre`} data-teinte="fume" onClick={() => tourner(1)} disabled={etale === N} aria-label="Page suivante">
-            →
+          <button type="button" className={styles.fleche} data-sens="apres" onClick={() => tourner(1)} disabled={etale === N} aria-label="Page suivante">
+            <FlecheLivre sens={1} />
           </button>
         </div>
       </div>
