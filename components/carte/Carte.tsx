@@ -5,6 +5,7 @@ import Image from "next/image";
 import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
+import Credit from "@/components/credit/Credit";
 import carte from "@/assets/carte/carte.jpg";
 import pli from "@/assets/carte/pli.svg";
 import repere from "@/assets/carte/repere.svg";
@@ -412,6 +413,7 @@ export default function Carte() {
           <span data-actif={pliee || undefined}>Déplier la carte</span>
         </span>
       </button>
+      <Credit toujours />
     </main>
   );
 }

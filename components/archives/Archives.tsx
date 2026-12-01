@@ -7,6 +7,7 @@ import { decoller } from "@/lib/transition";
 import { gsap, Draggable, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
+import Credit from "@/components/credit/Credit";
 import Scene from "@/components/scene/Scene";
 import { ARCHIVES } from "./donnees";
 import styles from "./archives.module.css";
@@ -198,6 +199,7 @@ export default function Archives() {
           ))}
         </ul>
       </Scene>
+      <Credit />
     </main>
   );
 }

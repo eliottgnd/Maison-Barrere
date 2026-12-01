@@ -6,6 +6,7 @@ import Link from "next/link";
 import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
+import Credit from "@/components/credit/Credit";
 import logo from "@/assets/a-propos/logo.png";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
@@ -448,6 +449,7 @@ export default function APropos() {
           </button>
         </div>
       </div>
+      <Credit />
     </main>
   );
 }
