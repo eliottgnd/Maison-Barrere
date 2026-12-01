@@ -5,7 +5,7 @@ import Image from "next/image";
 import { gsap, mouvementReduit } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
-import fond from "@/assets/contact/fond.jpg";
+import fond from "@/assets/contact/verre.jpg";
 import trait from "@/assets/contact/trait.svg";
 import styles from "./contact.module.css";
 
@@ -29,7 +29,6 @@ export default function Contact() {
   const panneau = useRef<HTMLDivElement>(null);
   const entete = useRef<HTMLButtonElement>(null);
   const formulaire = useRef<HTMLFormElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
   const entree = useRef<gsap.core.Timeline | null>(null);
   const bascule = useRef<gsap.core.Timeline | null>(null);
   const [ouvert, setOuvert] = useState(false);
@@ -56,19 +55,6 @@ export default function Contact() {
         );
     }, racine);
     return () => ctx.revert();
-  }, []);
-
-  /* La fumée se montre dès qu'elle peut jouer ; elle a pu commencer avant
-     l'hydratation, d'où la vérification de `readyState`. Sans mouvement,
-     elle reste figée sur sa première image. */
-  useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    const prete = () => v.setAttribute("data-prete", "");
-    if (v.readyState >= 3) prete();
-    v.addEventListener("canplay", prete);
-    if (mouvementReduit()) v.pause();
-    return () => v.removeEventListener("canplay", prete);
   }, []);
 
   useEntree(() => {
@@ -149,24 +135,11 @@ export default function Contact() {
   return (
     <main ref={racine} className={styles.contact}>
       <h1 className="sr-only">Contact</h1>
-      {/* Un tirage posé sur la table : la fumée (trouvée sur cosmos.so,
-          d'après @nicholaspjm sur Instagram), avec sa légende. */}
+      {/* Un tirage posé sur la table : la photo de verre envoyée par
+          Juliette, avec sa légende. */}
       <figure className={styles.tirage} data-fond aria-hidden="true">
         <div className={styles.cliche}>
-        <Image src={fond} alt="" fill sizes="100vw" placeholder="blur" preload className={styles.image} />
-        <video
-          ref={video}
-          className={styles.video}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster="/videos/contact-fumee.jpg"
-        >
-          <source src="/videos/contact-fumee.webm" type="video/webm" />
-          <source src="/videos/contact-fumee.mp4" type="video/mp4" />
-        </video>
+        <Image src={fond} alt="" fill sizes="(max-width: 767px) 100vw, 760px" quality={90} placeholder="blur" preload className={styles.image} />
         </div>
         <figcaption className={styles.legende}>
           <span>Maison Barrere</span>

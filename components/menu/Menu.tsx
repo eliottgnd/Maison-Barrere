@@ -15,7 +15,7 @@ import maigo from "@/assets/archives/maigo.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import carte from "@/assets/carte/carte.jpg";
-import fumee from "@/assets/contact/fond.jpg";
+import fumee from "@/assets/contact/verre.jpg";
 import {
   cocktailsTable,
   grenadeBlanc,

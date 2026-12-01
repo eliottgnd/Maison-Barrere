@@ -5,15 +5,15 @@
   background: var(--creme);
 }
 
-/* Le tirage : la fumée dans une marge de papier blanc, posée de biais. */
+/* Le tirage : la photo dans une marge de papier blanc, posée de biais. */
 .tirage {
+  /* Centré sans transformation : l'entrée animée (GSAP) les réécrit. */
   position: absolute;
-  top: 50%;
-  left: 50%;
+  inset: 0;
   width: min(62vw, 760px);
-  margin: 0;
+  height: fit-content;
+  margin: auto;
   padding: 14px 14px 0;
-  translate: -50% -50%;
   background: #fff;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.12),
@@ -25,7 +25,7 @@
 
 .cliche {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2000 / 1128;
   overflow: hidden;
   background: #ddd;
 }
@@ -74,27 +74,34 @@
     padding: 8px 8px 0;
   }
 
+  .credit {
+    bottom: 36px;
+  }
+
   .coinGauche {
     display: none;
   }
 }
 
+/* La photo respire à peine, comme la fumée qui l'occupait avant. */
 .image {
   object-fit: cover;
+  animation: respire 18s ease-in-out infinite alternate;
 }
 
-.video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 1.2s ease;
+@keyframes respire {
+  from {
+    scale: 1.06;
+  }
+  to {
+    scale: 1;
+  }
 }
 
-.video[data-prete] {
-  opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    animation: none;
+  }
 }
 
 /* La pastille : 146 × 47, centrée. Ouverte, elle prend 616 × 592 ; ses

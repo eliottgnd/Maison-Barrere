@@ -28,6 +28,8 @@ export type Lieu = {
   requete: string;
   /** Le zoom quand on va vers ce lieu. */
   zoom: number;
+  /** Le compte Instagram du lieu, s'il en a un. */
+  instagram?: string;
 };
 
 export type Poignee = {
@@ -63,9 +65,10 @@ export function itineraire(l: Lieu): string {
 
 function fiche(l: Lieu): string {
   const plan = surApple() ? "Plans" : "Google Maps";
+  const insta = l.instagram ? `<a href="${l.instagram}" target="_blank" rel="noreferrer">Instagram ↗</a>` : "";
   return `<div class="${styles.fiche}"><strong>${l.nom}</strong><span>${l.sous}</span><a href="${itineraire(
     l,
-  )}" target="_blank" rel="noreferrer">Ouvrir dans ${plan} ↗</a></div>`;
+  )}" target="_blank" rel="noreferrer">Ouvrir dans ${plan} ↗</a>${insta}</div>`;
 }
 
 /* --- MapLibre + OpenFreeMap ------------------------------------------- */

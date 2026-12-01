@@ -43,32 +43,54 @@ const REPERES = [
   { ville: "Barcelone", x: 499, y: 297 },
 ];
 
-/* Les lieux de la carte vivante. Pour ajouter un lieu (Entre Salas, à
-   Barcelone, dont l'adresse reste à préciser), il suffit d'une entrée de
-   plus ici, avec ses coordonnées. */
-const MARSEILLE: Lieu = {
-  nom: "Marseille",
-  sous: "Atelier Maison Barrere",
-  lat: 43.2965,
-  lng: 5.3698,
-  requete: "Marseille, France",
-  zoom: 11.5,
+/* Les lieux où trouver les verres de la maison (d'après le mail de
+   Juliette). Positions relevées sur les numéros de rue d'OpenStreetMap :
+   le 98 de Ramón y Cajal est en face du 97, le 36 rue Ferrari entre le 10
+   et le 90 ; rue de la Princesa, les numéros n'y sont pas, le 14 est placé
+   à 70 m de la Via Laietana. Pour ajouter un lieu, une entrée de plus ici. */
+const MANI: Lieu = {
+  nom: "Mani",
+  sous: "36 rue Ferrari, 13005 Marseille",
+  lat: 43.29317,
+  lng: 5.38857,
+  requete: "Mani, 36 rue Ferrari, 13005 Marseille",
+  zoom: 13.6,
+};
+const ENTRE_SALAS: Lieu = {
+  nom: "Entre Salas",
+  sous: "Carrer de Ramón y Cajal, 98, Gràcia, Barcelone",
+  lat: 41.40465,
+  lng: 2.16198,
+  requete: "Entre Salas, Carrer de Ramón y Cajal 98, 08012 Barcelona",
+  zoom: 13.6,
+  instagram: "https://www.instagram.com/entresalasbcn/",
 };
 const BAR_BRUTAL: Lieu = {
   nom: "Bar Brutal",
-  sous: "Carrer de la Barra de Ferro, 1 · Barcelone",
-  lat: 41.3848,
-  lng: 2.1812,
-  requete: "Bar Brutal, Carrer de la Barra de Ferro 1, 08003 Barcelona",
-  zoom: 14.5,
+  sous: "Carrer de la Princesa, 14, Ciutat Vella, Barcelone",
+  lat: 41.38455,
+  lng: 2.17935,
+  requete: "Bar Brutal, Carrer de la Princesa 14, 08003 Barcelona",
+  zoom: 13.6,
+  instagram: "https://www.instagram.com/bazarbrutalbcn/",
 };
-const LIEUX: Lieu[] = [MARSEILLE, BAR_BRUTAL];
+const LIEUX: Lieu[] = [MANI, ENTRE_SALAS, BAR_BRUTAL];
+
+/* Barcelone : les deux adresses dans le même cadre. */
+const BARCELONE: Lieu = {
+  nom: "Barcelone",
+  sous: "",
+  lat: (ENTRE_SALAS.lat + BAR_BRUTAL.lat) / 2,
+  lng: (ENTRE_SALAS.lng + BAR_BRUTAL.lng) / 2,
+  requete: "Barcelona",
+  zoom: 12.7,
+};
 
 /* Les raccourcis sous la carte. */
 const VILLES: { nom: string; lieu: Lieu | null }[] = [
   { nom: "Vue d’ensemble", lieu: null },
-  { nom: "Marseille", lieu: MARSEILLE },
-  { nom: "Barcelone", lieu: BAR_BRUTAL },
+  { nom: "Marseille", lieu: MANI },
+  { nom: "Barcelone", lieu: BARCELONE },
 ];
 
 export default function Carte() {
