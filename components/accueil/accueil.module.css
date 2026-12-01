@@ -68,17 +68,6 @@
   right: 20px;
 }
 
-/* Le crédit du site, au milieu du pied. */
-.credit {
-  left: 50%;
-  translate: -50% 0;
-  transition: color 0.3s ease;
-}
-
-.credit:hover {
-  color: var(--encre);
-}
-
 /* L'intro : un calque plein écran au-dessus de tout (menu compris),
    transparent aux clics. */
 .galerie {

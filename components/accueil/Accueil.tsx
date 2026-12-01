@@ -298,16 +298,6 @@ export default function Accueil() {
       <p className={`${styles.coin} ${styles.coinDroit}`} data-coin data-entree>
         Marseille · Barcelone
       </p>
-      <a
-        className={`${styles.coin} ${styles.credit}`}
-        href="https://ashenstar.fr"
-        target="_blank"
-        rel="noreferrer"
-        data-coin
-        data-entree
-      >
-        Designé par ashenstar.fr
-      </a>
 
       {/* L'intro : le cadre et ses tirages, au-dessus de tout (menu
           compris) ; les deux mots de part et d'autre. */}
