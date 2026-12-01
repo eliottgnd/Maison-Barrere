@@ -161,8 +161,8 @@ export default function Projet({ slug }: { slug: string }) {
           </p>
           <dl className={styles.fiche}>
             <div data-ligne>
-              <dt>Client</dt>
-              <dd>{nom}</dd>
+              <dt>{a.client ? "Projet" : "Client"}</dt>
+              <dd>{a.client ?? nom}</dd>
             </div>
             <div data-ligne>
               <dt>Ateliers</dt>

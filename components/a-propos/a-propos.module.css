@@ -1,248 +1,461 @@
+/* Le livre ouvert sur une table claire. La page fait --l de large et
+   1,4 × --l de haut ; tout le texte se règle sur elle, pour que la mise en
+   page tienne à toutes les tailles. */
+
 .apropos {
+  --table: #e8e7e2;
+  --papier: #fbfaf6;
+  --encre-livre: #1c1b19;
+  --l: min(42vw, calc((100dvh - 190px) / 1.4));
+  position: relative;
   min-height: 100dvh;
-  background: var(--encre);
+  background: var(--table);
   overflow-x: clip;
-  /* Garde la marge haute de la pile (téléphone) à l'intérieur du fond noir. */
-  display: flow-root;
+  display: grid;
+  place-items: center;
+  font-family: "EB Garamond Variable", "EB Garamond", Garamond, "Times New Roman", serif;
+  color: var(--encre-livre);
 }
 
 .photo {
   object-fit: cover;
 }
 
-/* --- La pile de feuilles, aux coordonnées du plateau ------------------- */
+.table {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: 96px 0 28px;
+  perspective: 2600px;
+  perspective-origin: 50% 40%;
+}
 
-.pile {
+.livre {
+  position: relative;
+  width: calc(var(--l) * 2);
+  height: calc(var(--l) * 1.4);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  font-size: calc(var(--l) * 0.032);
+  line-height: 1.25;
+}
+
+/* L'ombre du livre sur la table. */
+.livre::before {
+  content: "";
+  position: absolute;
+  inset: 3% -1% -3%;
+  border-radius: 6px;
+  background: rgba(40, 34, 24, 0.28);
+  filter: blur(22px);
+  transform: translateZ(-2px);
+  pointer-events: none;
+}
+
+/* --- Les gardes et les feuilles ---------------------------------------- */
+
+.garde,
+.face {
   position: absolute;
   inset: 0;
-}
-
-.dos,
-.feuillet,
-.page {
-  position: absolute;
-  left: 335px;
-  will-change: transform;
-}
-
-.dos {
-  top: 23px;
-  width: 574px;
-  height: 789px;
-}
-
-.feuillet {
-  top: 20px;
-  width: 610px;
-  height: 792px;
-}
-
-.parallaxe,
-.dosIncline,
-.feuilletIncline {
-  position: absolute;
-  inset: 0;
-}
-
-.dosIncline {
-  rotate: -15deg;
-}
-
-.feuilletIncline {
-  rotate: -5deg;
-  box-shadow: 3px 4px 4px rgba(0, 0, 0, 0.25);
-}
-
-.page {
-  top: 23px;
-  width: 610px;
-  height: 789px;
+  background: var(--papier);
   overflow: hidden;
-  color: #000;
-  /* Le flou d'encre de la maquette : chaque signe a son ombre portée. */
-  text-shadow: -2px -2px 7px rgba(0, 0, 0, 0.25);
 }
 
-.manifesto {
-  position: absolute;
-  top: 20px;
+.garde {
+  width: 50%;
+}
+
+.gardeGauche {
   left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 20px;
-  font-weight: 590;
-  letter-spacing: -1px;
-  line-height: normal;
+  border-radius: 3px 0 0 3px;
+  /* l'épaisseur des pages, sur la tranche */
+  box-shadow:
+    -1px 1px 0 #ecebe5,
+    -2px 2px 0 #dedcd4,
+    -3px 2px 0 #ecebe5,
+    -4px 3px 0 #d9d6cd;
 }
 
-.numero {
-  position: absolute;
-  top: 104px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 20px;
-  font-weight: 510;
-  letter-spacing: -1px;
-  line-height: normal;
+.gardeDroite {
+  left: 50%;
+  border-radius: 0 3px 3px 0;
+  box-shadow:
+    1px 1px 0 #ecebe5,
+    2px 2px 0 #dedcd4,
+    3px 2px 0 #ecebe5,
+    4px 3px 0 #d9d6cd;
 }
 
-/* La feuille, percée. Chaque trou est un dégradé radial transparent au
-   centre ; les quatre calques du masque se croisent (intersect) : le papier
-   reste partout sauf dans les trous. */
-.papier {
+/* Le pli central creuse le papier. */
+.gardeGauche::after,
+.verso::after {
+  content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: var(--creme);
-  --trou: 14.5px;
-  --m1: radial-gradient(circle var(--trou) at 38px 113px, transparent 96%, #000 100%);
-  --m2: radial-gradient(circle var(--trou) at 35px 241px, transparent 96%, #000 100%);
-  --m3: radial-gradient(circle var(--trou) at 38px 548px, transparent 96%, #000 100%);
-  --m4: radial-gradient(circle var(--trou) at 38px 676px, transparent 96%, #000 100%);
-  -webkit-mask: var(--m1), var(--m2), var(--m3), var(--m4);
-  -webkit-mask-composite: source-in;
-  mask: var(--m1), var(--m2), var(--m3), var(--m4);
-  mask-composite: intersect;
-}
-
-.page {
-  isolation: isolate;
-}
-
-/* Le bord du trou : l'épaisseur du papier jette une ombre dans le trou, et
-   le bord coupé accroche un peu de lumière en bas. */
-.trou {
-  position: absolute;
-  left: var(--px);
-  top: var(--py);
-  width: 29px;
-  height: 29px;
-  margin: 0.5px;
-  border-radius: 50%;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.13), rgba(0, 0, 0, 0.04) 4%, transparent 12%);
   pointer-events: none;
-  box-shadow:
-    inset 2px 3px 3px rgba(0, 0, 0, 0.45),
-    inset -1px -1px 1px rgba(255, 255, 255, 0.25),
-    0 1px 0 rgba(255, 255, 255, 0.9),
-    0 -1px 1.5px rgba(0, 0, 0, 0.18);
 }
 
-.texte {
+.gardeDroite::after,
+.recto::after {
+  content: "";
   position: absolute;
-  top: 167px;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.04) 4%, transparent 12%);
+  pointer-events: none;
+}
+
+.logoGarde {
+  position: absolute;
   left: 50%;
-  width: 440px;
-  translate: -50% 0;
-  text-align: center;
-  font-size: 18px;
-  letter-spacing: -0.6px;
-  line-height: normal;
+  top: 50%;
+  width: 38%;
+  translate: -50% -50%;
+  fill: var(--papier);
+  filter: drop-shadow(-0.6px -0.6px 0 #fff) drop-shadow(0.8px 0.9px 0.5px rgba(70, 55, 30, 0.3));
 }
 
-.texte p[data-espace] {
-  margin-top: 16px;
-}
-
-/* Le masque de chaque ligne laisse déborder l'ombre de l'encre. */
-.ligne {
-  padding-inline: 8px;
-  margin-inline: -8px;
-}
-
-.logo {
+.feuille {
   position: absolute;
-  left: 219px;
-  top: 741px;
-  width: 174px;
-  height: 28px;
-  filter: drop-shadow(-2px -2px 7px rgba(0, 0, 0, 0.25));
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+}
+
+.face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.recto {
+  border-radius: 0 3px 3px 0;
+}
+
+.verso {
+  transform: rotateY(180deg);
+  border-radius: 3px 0 0 3px;
+}
+
+/* L'ombre qui passe sur la page pendant qu'elle tourne. */
+.ombreTour {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
   pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 60%, rgba(255, 255, 255, 0.1));
 }
 
-/* --- Un paquet est sorti : le texte s'efface ----------------------- */
+.verso .ombreTour {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 60%, rgba(255, 255, 255, 0.1));
+}
 
-/* Chaque ligne s'efface à son tour, en vague depuis la vignette touchée
-   (le délai est posé par Paquets.tsx). */
+/* Le verso qui transparaît, à l'envers, comme sur du papier fin. */
+.transparence {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+  opacity: 0.055;
+  pointer-events: none;
+  filter: blur(0.3px);
+}
+
+/* Seule l'encre traverse : ni les photos ni les aplats. */
+.transparence .contenu {
+  background: none !important;
+}
+
+.transparence .tirage,
+.transparence .vignetteImage,
+.transparence .legende,
+.transparence .enTete,
+.transparence .folio {
+  visibility: hidden;
+}
+
+.transparence .logoLivre {
+  opacity: 0.45;
+}
+
+/* --- La page ------------------------------------------------------------ */
+
+.contenu {
+  position: absolute;
+  inset: 0;
+}
+
+.contenu[data-type="photo"] {
+  background: var(--fond);
+}
+
 .ligne {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  letter-spacing: 0.005em;
+}
+
+.cap {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.86em;
+  font-weight: 560;
+}
+
+.grand {
+  font-size: 2.3em;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.italique {
+  font-style: italic;
+}
+
+.lien {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.5px;
+  text-underline-offset: 0.2em;
+  transition: opacity 0.3s ease;
+}
+
+.lien:hover {
+  opacity: 0.55;
+}
+
+.folio {
+  position: absolute;
+  bottom: 5.5%;
+  font-size: 0.85em;
+  letter-spacing: 0.04em;
+}
+
+.contenu[data-cote="droite"] .folio {
+  right: 9%;
+}
+
+.contenu[data-cote="gauche"] .folio {
+  left: 9%;
+}
+
+/* La page de titre. */
+.titreLivre,
+.sousTitre,
+.lieuxLivre,
+.indice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.titreLivre {
+  top: 36%;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-size: 1.05em;
+  font-weight: 560;
+}
+
+.sousTitre {
+  top: 41%;
+  font-style: italic;
+  font-size: 1.05em;
+}
+
+.lieuxLivre {
+  bottom: 9%;
+  font-size: 0.8em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.indice {
+  bottom: 4.5%;
+  font-style: italic;
+  font-size: 0.85em;
+  opacity: 0.5;
+}
+
+/* Une vignette posée dans une page de texte. */
+.vignette {
+  position: absolute;
+  margin: 0;
+}
+
+.vignetteImage {
+  position: relative;
+  width: 100%;
+}
+
+.vignette figcaption {
+  margin-top: 0.7em;
+  font-style: italic;
+  font-size: 0.85em;
+}
+
+/* Les pages de photo : un aplat de couleur, un petit tirage au centre. */
+.enTete {
+  position: absolute;
+  top: 6%;
+  right: 9%;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78em;
+  font-weight: 560;
+}
+
+.contenu[data-cote="gauche"] .enTete {
+  right: auto;
+  left: 9%;
+}
+
+.tirage {
+  position: absolute;
+  left: 27%;
+  top: 30%;
+  width: 46%;
+  aspect-ratio: 4 / 5;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.legende {
+  position: absolute;
+  left: 27%;
+  top: calc(30% + 46% * 1.25 / 1.4 + 2%);
+  margin: 0;
+  font-style: italic;
+  font-size: 0.85em;
+}
+
+/* Le colophon, en dernière page. */
+.logoLivre {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 36%;
+  translate: -50% 0;
+  fill: var(--encre-livre);
+}
+
+.colophon,
+.colophonBas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.colophon {
+  top: 52%;
+  font-style: italic;
+}
+
+.colophonBas {
+  bottom: 12%;
+  font-size: 0.9em;
+}
+
+/* --- Sous le livre : le folio courant et les flèches -------------------- */
+
+.pied {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.fleche {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 16px;
   transition:
-    color 0.45s ease,
-    text-shadow 0.45s ease;
+    background-color 0.3s ease,
+    opacity 0.3s ease;
 }
 
-.texte[data-actif] .ligne {
-  color: rgba(0, 0, 0, 0.13);
-  text-shadow: none;
+.fleche:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.06);
 }
 
-/* --- Téléphone : la feuille prend la largeur, le texte reprend le flux -- */
+.fleche:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.compteur {
+  min-width: 92px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  opacity: 0.45;
+}
+
+/* --- Téléphone : les pages se suivent ------------------------------------ */
 
 @media (max-width: 767px) {
-  .pile {
+  .apropos {
+    --l: calc(100vw - 32px);
+  }
+
+  .table {
+    padding: 92px 16px 40px;
+    perspective: none;
+  }
+
+  .livre {
+    width: var(--l);
+    height: auto;
+    display: grid;
+    gap: 16px;
+    cursor: default;
+    font-size: calc(var(--l) * 0.036);
+  }
+
+  .livre::before,
+  .garde,
+  .transparence,
+  .ombreTour,
+  .pied {
+    display: none;
+  }
+
+  .feuille {
+    position: static;
+    width: auto;
+    height: auto;
+    display: grid;
+    gap: 16px;
+    transform: none !important;
+  }
+
+  .face {
     position: relative;
     inset: auto;
-    margin: 112px 20px 64px;
+    aspect-ratio: 1 / 1.4;
+    transform: none;
+    border-radius: 3px;
+    box-shadow: 0 8px 24px -12px rgba(40, 34, 24, 0.35);
   }
 
-  .dos,
-  .feuillet {
-    inset: 0;
-    width: auto;
-    height: auto;
+  .recto::after,
+  .verso::after {
+    display: none;
   }
 
-  /* Sur une feuille haute et étroite, -15° la ferait déborder de l'écran :
-     les feuilles du dessous s'inclinent moins. */
-  .dosIncline {
-    rotate: -4deg;
-  }
-
-  .feuilletIncline {
-    rotate: -1.8deg;
-  }
-
-  .page {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: 100%;
-    height: auto;
-    padding: 20px 22px 40px 52px;
-  }
-
-  .manifesto,
-  .numero {
-    position: static;
-  }
-
-  .numero {
-    margin-top: 40px;
-  }
-
-  .trou {
-    left: 12px;
-    top: var(--pyp);
-  }
-
-  .papier {
-    --m1: radial-gradient(circle var(--trou) at 27px calc(12.42% + 15px), transparent 96%, #000 100%);
-    --m2: radial-gradient(circle var(--trou) at 27px calc(28.64% + 15px), transparent 96%, #000 100%);
-    --m3: radial-gradient(circle var(--trou) at 27px calc(67.55% + 15px), transparent 96%, #000 100%);
-    --m4: radial-gradient(circle var(--trou) at 27px calc(83.78% + 15px), transparent 96%, #000 100%);
-  }
-
-  .texte {
-    position: static;
-    width: auto;
-    translate: none;
-    margin-top: 32px;
-    font-size: 17px;
-  }
-
-  .logo {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin: 56px auto 0;
+  .indice {
+    display: none;
   }
 }

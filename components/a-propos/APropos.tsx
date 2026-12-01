@@ -1,202 +1,439 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
-import Image from "next/image";
-import { gsap, SplitText, mouvementReduit, survolPossible } from "@/lib/gsap";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Image, { type StaticImageData } from "next/image";
+import "@fontsource-variable/eb-garamond";
+import "@fontsource-variable/eb-garamond/wght-italic.css";
+import Link from "next/link";
+import { gsap, mouvementReduit, survolPossible } from "@/lib/gsap";
 import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
-import Scene from "@/components/scene/Scene";
-import papier from "@/assets/intro/papier.jpg";
-import feuillet from "@/assets/a-propos/feuillet.jpg";
-import logo from "@/assets/a-propos/logo.png";
+import { BARRERE, LOGO_HAUTEUR, LOGO_LARGEUR, MAISON, SIGNATURE } from "@/lib/logo";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
-import { ARCHIVES } from "@/components/archives/donnees";
-import {
-  cocktailsTable,
-  grenadeLait,
-  matchaMur,
-  verreGris,
-  verreNoirBlanc,
-  verreSpirale,
-  verresCouches,
-  verresOcre,
-  verresTorsades,
-} from "@/lib/photos";
-import Paquets, { Vignette, type Paquet } from "./Paquets";
+import { grenadeLait, verreNoirBlanc, verresOcre } from "@/lib/photos";
 import styles from "./a-propos.module.css";
 
-/* Le manifeste : une feuille de classeur posée sur deux autres, sur une
-   table noire.
+/* Le manifeste, comme un livre.
 
-   Les feuilles arrivent l'une après l'autre, puis le texte se lit ligne à
-   ligne. Entre les mots, des vignettes : chacune garde un paquet de
-   tirages qui sort quand on la survole ou qu'on la presse (voir
-   Paquets.tsx). « l'ancienne maison » garde les photos que la maquette
-   fait apparaître à son survol. Les feuilles de papier, elles, restent sur
-   la table : elles ne sont là que pour la matière. */
+   D'après les inspirations envoyées par Juliette : un livre de poésie
+   ouvert sur la table, des pages blanches presque vides, le texte posé en
+   cascade comme dans « Un coup de dés » de Mallarmé, des pages de photo sur
+   un aplat de couleur, les numéros de page en pied, et le texte du verso
+   qui transparaît un peu à travers le papier.
 
-const image = (slug: string) => ARCHIVES.find((a) => a.slug === slug)!.image;
+   Le livre se feuillette : un clic sur la page de droite (ou la flèche →)
+   tourne la page, un clic sur celle de gauche revient. Au téléphone, les
+   pages se suivent simplement, l'une sous l'autre. */
 
-const PAQUETS: Record<string, Paquet> = {
-  maison: { id: "maison", images: [paysage, juliette] },
-  beauxArts: { id: "beaux-arts", images: [verreNoirBlanc, verresTorsades, verresOcre, verreGris] },
-  verre: { id: "verre", images: [cocktailsTable, grenadeLait, verreSpirale, verresCouches, matchaMur] },
-  marques: { id: "marques", images: [image("longchamp"), image("jonak"), image("bus-palladium")] },
+/* --- Le contenu des pages ---------------------------------------------- */
+
+type Ligne = {
+  t: React.ReactNode;
+  x: number; // en % de la largeur de la page
+  y: number; // en % de la hauteur
+  style?: "cap" | "grand" | "italique";
 };
 
-const PERFORATIONS = [
-  { x: 23, y: 98 },
-  { x: 20, y: 226 },
-  { x: 23, y: 533 },
-  { x: 23, y: 661 },
+type Page =
+  | { type: "texte"; lignes: Ligne[]; photo?: { image: StaticImageData; x: number; y: number; largeur: number; legende?: string } }
+  | { type: "photo"; image: StaticImageData; fond: string; encre: string; legende: string; titre: string }
+  | { type: "titre" }
+  | { type: "colophon" };
+
+const lien = (href: string, texte: string) => (
+  <Link href={href} className={styles.lien} data-lien>
+    {texte}
+  </Link>
+);
+
+const PAGES: Page[] = [
+  { type: "titre" },
+  {
+    type: "texte",
+    lignes: [
+      { t: "Je m’appelle", x: 14, y: 18, style: "cap" },
+      { t: "Juliette Barrère,", x: 30, y: 23 },
+      { t: "et Maison Barrère", x: 22, y: 32 },
+      { t: "porte le nom", x: 42, y: 36 },
+      { t: "de notre maison de famille,", x: 30, y: 45 },
+      { t: "celle où j’ai tous mes souvenirs,", x: 38, y: 49.5 },
+      { t: "et que nous appelions", x: 24, y: 60 },
+      { t: "simplement", x: 62, y: 64 },
+    ],
+  },
+  {
+    type: "texte",
+    lignes: [{ t: "« l’ancienne maison »", x: 9, y: 22, style: "cap" }],
+    photo: { image: paysage, x: 30, y: 36, largeur: 46, legende: "l’ancienne maison" },
+  },
+  {
+    type: "texte",
+    lignes: [
+      { t: "J’ai grandi dans le sud-ouest,", x: 16, y: 20 },
+      { t: "entre une mère agricultrice", x: 16, y: 24 },
+      { t: "et un père dans le transport.", x: 16, y: 28 },
+      { t: "De là me vient", x: 44, y: 42 },
+      { t: "le goût du geste concret,", x: 50, y: 46 },
+      { t: "de la matière", x: 58, y: 50 },
+      { t: "et des choses faites pour durer.", x: 30, y: 60 },
+    ],
+  },
+  { type: "photo", image: juliette, fond: "#c39f86", encre: "#2a1a10", legende: "Juliette Barrère", titre: "L’atelier" },
+  {
+    type: "texte",
+    lignes: [
+      { t: "J’ai fait mes armes", x: 18, y: 26 },
+      { t: "aux Beaux-Arts", x: 36, y: 31, style: "cap" },
+      { t: "près de Marseille,", x: 50, y: 36 },
+      { t: "avant de me tourner", x: 22, y: 54 },
+      { t: "vers le savoir-faire", x: 38, y: 58.5 },
+      { t: "artisanal.", x: 62, y: 63 },
+    ],
+  },
+  { type: "photo", image: verreNoirBlanc, fond: "#b5b4b5", encre: "#161616", legende: "Verre soufflé", titre: "Beaux-Arts" },
+  { type: "photo", image: verresOcre, fond: "#ccb396", encre: "#2b2014", legende: "Verres sur mesure", titre: "Le verre" },
+  {
+    type: "texte",
+    lignes: [
+      { t: "Je crée", x: 14, y: 18, style: "cap" },
+      { t: "du verre", x: 30, y: 22 },
+      { t: "et de la vaisselle sur mesure", x: 20, y: 30 },
+      { t: "pour des restaurants,", x: 46, y: 36 },
+      { t: "des hôtels,", x: 58, y: 40 },
+      { t: "des particuliers", x: 40, y: 46 },
+      { t: "et des dîners de marque.", x: 26, y: 52 },
+      { t: "Je conçois aussi", x: 16, y: 68 },
+      { t: "du mobilier en bois.", x: 34, y: 72 },
+    ],
+  },
+  {
+    type: "texte",
+    lignes: [
+      { t: "Ce qui me tient à cœur,", x: 18, y: 28 },
+      { t: "c’est de sortir", x: 40, y: 34 },
+      { t: "de la", x: 62, y: 42 },
+      { t: "standardisation.", x: 14, y: 50, style: "grand" },
+    ],
+  },
+  {
+    type: "texte",
+    lignes: [
+      { t: "Chaque pièce est pensée", x: 12, y: 22 },
+      { t: "pour dialoguer", x: 34, y: 26.5 },
+      { t: "avec la personne qui l’utilise", x: 20, y: 34 },
+      { t: "et le lieu qui l’accueille,", x: 40, y: 38.5 },
+      { t: "à mi-chemin", x: 28, y: 52 },
+      { t: "entre art contemporain", x: 42, y: 56.5 },
+      { t: "et artisanat.", x: 62, y: 61, style: "italique" },
+    ],
+  },
+  { type: "photo", image: grenadeLait, fond: "#73311a", encre: "#f4e9df", legende: "Grenade, lait", titre: "Sur la table" },
+  {
+    type: "texte",
+    lignes: [
+      { t: "Basée entre Marseille et Barcelone,", x: 12, y: 20 },
+      { t: "je collabore", x: 40, y: 25 },
+      { t: "avec des marques et des lieux comme", x: 16, y: 33 },
+      { t: lien("/archives/longchamp", "Longchamp"), x: 52, y: 43, style: "cap" },
+      { t: lien("/archives/jonak", "Jonak"), x: 34, y: 48, style: "cap" },
+      { t: lien("/archives/bus-palladium", "Bus Palladium"), x: 56, y: 53, style: "cap" },
+      { t: lien("/archives", "Toutes les archives →"), x: 20, y: 72, style: "italique" },
+    ],
+  },
+  { type: "colophon" },
 ];
+
+/* Les feuilles : chaque feuille porte une page au recto (à droite) et la
+   suivante au verso (à gauche, une fois tournée). */
+const FEUILLES = Array.from({ length: PAGES.length / 2 }, (_, i) => ({ recto: 2 * i, verso: 2 * i + 1 }));
+const N = FEUILLES.length;
+
+function Logo({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox={`0 0 ${LOGO_LARGEUR} ${LOGO_HAUTEUR}`} role="img" aria-label="Maison Barrere, Tableware & Furniture">
+      <path d={MAISON} />
+      <path d={BARRERE} />
+      <path d={SIGNATURE} />
+    </svg>
+  );
+}
+
+function Contenu({ n, transparence = false }: { n: number; transparence?: boolean }) {
+  const p = PAGES[n];
+  const numero = String(n + 1).padStart(2, "0");
+  const cote = n % 2 === 0 ? "droite" : "gauche";
+
+  let corps: React.ReactNode = null;
+  if (p.type === "titre") {
+    corps = (
+      <>
+        <p className={styles.titreLivre} data-ligne>
+          Maison Barrere
+        </p>
+        <p className={styles.sousTitre} data-ligne>
+          manifeste
+        </p>
+        <p className={styles.lieuxLivre} data-ligne>
+          Marseille · Barcelone
+        </p>
+        {!transparence && (
+          <p className={styles.indice} data-ligne aria-hidden="true">
+            tourner la page →
+          </p>
+        )}
+      </>
+    );
+  } else if (p.type === "colophon") {
+    corps = (
+      <>
+        <Logo className={styles.logoLivre} />
+        <p className={styles.colophon}>
+          Verre, vaisselle sur mesure
+          <br />
+          et mobilier en bois.
+        </p>
+        <p className={styles.colophonBas}>{transparence ? "Écrire à l’atelier" : lien("/contact", "Écrire à l’atelier")}</p>
+      </>
+    );
+  } else if (p.type === "photo") {
+    corps = (
+      <>
+        <p className={styles.enTete} style={{ color: p.encre }}>
+          {p.titre}
+        </p>
+        <div className={styles.tirage}>
+          <Image src={p.image} alt={transparence ? "" : p.legende} fill sizes="(max-width: 767px) 60vw, 20vw" className={styles.photo} />
+        </div>
+        <p className={styles.legende} style={{ color: p.encre }}>
+          {p.legende}
+        </p>
+      </>
+    );
+  } else {
+    corps = (
+      <>
+        {p.lignes.map((l, i) => (
+          <p
+            key={i}
+            className={`${styles.ligne} ${l.style ? styles[l.style] : ""}`}
+            style={{ left: `${l.x}%`, top: `${l.y}%` }}
+            data-ligne
+          >
+            {transparence && typeof l.t !== "string" ? " " : l.t}
+          </p>
+        ))}
+        {p.photo && (
+          <figure className={styles.vignette} style={{ left: `${p.photo.x}%`, top: `${p.photo.y}%`, width: `${p.photo.largeur}%` }} data-ligne>
+            <div className={styles.vignetteImage} style={{ aspectRatio: `${p.photo.image.width} / ${p.photo.image.height}` }}>
+              <Image src={p.photo.image} alt={transparence ? "" : p.photo.legende ?? ""} fill sizes="(max-width: 767px) 50vw, 18vw" className={styles.photo} />
+            </div>
+            {p.photo.legende && <figcaption>{p.photo.legende}</figcaption>}
+          </figure>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <div
+      className={styles.contenu}
+      data-type={p.type}
+      data-cote={cote}
+      style={p.type === "photo" ? ({ "--fond": p.fond } as React.CSSProperties) : undefined}
+    >
+      {corps}
+      {p.type !== "titre" && (
+        <span className={styles.folio} style={p.type === "photo" ? { color: p.encre } : undefined}>
+          {numero}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function APropos() {
   const racine = useRef<HTMLElement>(null);
-  const texte = useRef<HTMLDivElement>(null);
+  const livre = useRef<HTMLDivElement>(null);
+  const feuilles = useRef<(HTMLDivElement | null)[]>([]);
   const entree = useRef<gsap.core.Timeline | null>(null);
+  const tournees = useRef(0);
+  const enCours = useRef(0);
+  const [etale, setEtale] = useState(0); // la double page ouverte : 0 à N
+  const [telephone, setTelephone] = useState(false);
+
+  /* Au téléphone, toutes les pages sont lisibles à la fois. */
+  useEffect(() => {
+    const m = matchMedia("(max-width: 767px)");
+    const suivre = () => setTelephone(m.matches);
+    suivre();
+    m.addEventListener("change", suivre);
+    return () => m.removeEventListener("change", suivre);
+  }, []);
+
+  /* Les feuilles s'empilent : à droite, la première au-dessus ; à gauche,
+     la dernière tournée au-dessus. */
+  const empiler = useCallback(() => {
+    feuilles.current.forEach((f, i) => {
+      if (f) f.style.zIndex = String(i < tournees.current ? i + 1 : N - i);
+    });
+  }, []);
+
+  const tourner = useCallback(
+    (sens: 1 | -1) => {
+      if (innerWidth < 768) return;
+      const cible = tournees.current + sens;
+      if (cible < 0 || cible > N) return;
+      const i = sens === 1 ? tournees.current : tournees.current - 1;
+      const f = feuilles.current[i];
+      if (!f) return;
+      tournees.current = cible;
+      setEtale(cible);
+      enCours.current += 1;
+      f.style.zIndex = String(N + 2);
+      const d = mouvementReduit() ? 0.01 : 1;
+      const ombre = f.querySelectorAll("[data-ombre-tour]");
+      gsap
+        .timeline({
+          onComplete: () => {
+            enCours.current -= 1;
+            empiler();
+          },
+        })
+        .to(f, { rotationY: sens === 1 ? -180 : 0, duration: 1.15 * d, ease: "bascule", overwrite: true }, 0)
+        .fromTo(ombre, { opacity: 0 }, { opacity: 1, duration: 0.55 * d, ease: "power1.in", yoyo: true, repeat: 1 }, 0)
+        // la page se soulève un peu au milieu du geste
+        .to(f, { z: 30, duration: 0.55 * d, ease: "power1.out", yoyo: true, repeat: 1 }, 0);
+    },
+    [empiler],
+  );
 
   useLayoutEffect(() => {
+    empiler();
     const ctx = gsap.context(() => {
-      const lignes = SplitText.create(texte.current!.querySelectorAll("p"), {
-        type: "lines",
-        mask: "lines",
-        linesClass: styles.ligne,
-      });
-
       entree.current = gsap
         .timeline({ paused: true })
         .fromTo(
-          "[data-feuille='dos']",
-          { autoAlpha: 0, y: -70, rotation: -9 },
-          { autoAlpha: 1, y: 0, rotation: 0, duration: 1.5, ease: "pose" },
+          livre.current,
+          { autoAlpha: 0, y: 90, rotationX: 24, scale: 0.94 },
+          { autoAlpha: 1, y: 0, rotationX: 0, scale: 1, duration: 1.5, ease: "pose" },
         )
-        .fromTo(
-          "[data-feuille='feuillet']",
-          { autoAlpha: 0, y: -50, rotation: 7 },
-          { autoAlpha: 1, y: 0, rotation: 0, duration: 1.5, ease: "pose" },
-          0.12,
-        )
-        .fromTo(
-          "[data-feuille='page']",
-          { autoAlpha: 0, y: 160, rotation: 3 },
-          { autoAlpha: 1, y: 0, rotation: 0, duration: 1.4, ease: "pose" },
-          0.26,
-        )
-        .from("[data-entete]", { autoAlpha: 0, y: 12, duration: 0.9, ease: "pose", stagger: 0.1 }, 0.85)
-        .from(lignes.lines, { yPercent: 100, duration: 1, ease: "pose", stagger: 0.045 }, 0.95)
-        .from(`.${styles.trou}`, { scale: 0.6, autoAlpha: 0, duration: 0.6, ease: "pose", stagger: 0.07 }, 0.9)
-        .from("[data-logo]", { autoAlpha: 0, y: 10, duration: 1, ease: "pose" }, 1.5);
-
+        .from("[data-premiere] [data-ligne]", { autoAlpha: 0, y: 8, duration: 1, ease: "pose", stagger: 0.12 }, 0.7)
+        .from("[data-pied]", { autoAlpha: 0, y: 8, duration: 0.8, ease: "pose" }, 1.1);
     }, racine);
     return () => ctx.revert();
-  }, []);
+  }, [empiler]);
 
   useEntree(() => {
     if (mouvementReduit()) entree.current?.progress(1);
     else entree.current?.play(0);
   });
 
-  /* Les feuilles du dessous glissent un peu avec la souris. */
+  /* Les flèches du clavier. */
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") tourner(1);
+      if (e.key === "ArrowLeft") tourner(-1);
+    };
+    addEventListener("keydown", touche);
+    return () => removeEventListener("keydown", touche);
+  }, [tourner]);
+
+  /* Le coin de la page de droite se soulève sous la souris : une invite à
+     tourner. */
   useLayoutEffect(() => {
     if (!survolPossible() || mouvementReduit()) return;
-    const ctx = gsap.context(() => {
-      const couches = gsap.utils.toArray<HTMLElement>("[data-profondeur]").map((el) => ({
-        p: Number(el.dataset.profondeur),
-        x: gsap.quickTo(el, "x", { duration: 1.4, ease: "power3.out" }),
-        y: gsap.quickTo(el, "y", { duration: 1.4, ease: "power3.out" }),
-      }));
-      const bouger = (e: PointerEvent) => {
-        const dx = e.clientX / innerWidth - 0.5;
-        const dy = e.clientY / innerHeight - 0.5;
-        for (const c of couches) {
-          c.x(dx * 22 * c.p);
-          c.y(dy * 14 * c.p);
-        }
-      };
-      addEventListener("pointermove", bouger);
-      return () => removeEventListener("pointermove", bouger);
-    }, racine);
-    return () => ctx.revert();
+    const l = livre.current;
+    if (!l) return;
+    let soulevee: HTMLDivElement | null = null;
+    const bouger = (e: PointerEvent) => {
+      if (enCours.current > 0 || innerWidth < 768) return;
+      const r = l.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const f = feuilles.current[tournees.current] ?? null;
+      const pres = f && px > 0.82 && px <= 1 && py > 0 && py < 1;
+      if (pres && f) {
+        soulevee = f;
+        gsap.to(f, { rotationY: -10 * Math.min(1, (px - 0.82) / 0.12), duration: 0.6, ease: "power3.out", overwrite: true });
+      } else if (soulevee && soulevee === f) {
+        gsap.to(soulevee, { rotationY: 0, duration: 0.6, ease: "power3.out", overwrite: true });
+        soulevee = null;
+      }
+    };
+    addEventListener("pointermove", bouger);
+    return () => removeEventListener("pointermove", bouger);
   }, []);
+
+  const cliquer = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("a")) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    tourner(e.clientX - r.left > r.width / 2 ? 1 : -1);
+  };
+
+  const gauche = etale === 0 ? null : 2 * etale; // numéro (1-based) de la page de gauche
+  const droite = etale === N ? null : 2 * etale + 1;
 
   return (
     <main ref={racine} className={styles.apropos}>
       <h1 className="sr-only">A propos, manifeste</h1>
-      <Nav fil={[{ titre: "A propos" }]} theme="sombre" />
-      <Scene fluide>
-        <div className={styles.pile}>
-          <div className={styles.dos} data-feuille="dos" data-entree>
-            <div className={styles.parallaxe} data-profondeur="1">
-              <div className={styles.dosIncline}>
-                <Image src={papier} alt="" fill sizes="(max-width: 767px) 100vw, 600px" className={styles.photo} />
+      <Nav fil={[{ titre: "A propos" }]} />
+
+      <div className={styles.table}>
+        <div ref={livre} className={styles.livre} onClick={cliquer} data-entree>
+          {/* La garde de gauche, et celle de droite sous les feuilles. */}
+          <div className={`${styles.garde} ${styles.gardeGauche}`} aria-hidden="true">
+            <Logo className={styles.logoGarde} />
+          </div>
+          <div className={`${styles.garde} ${styles.gardeDroite}`} aria-hidden="true" />
+
+          {FEUILLES.map((f, i) => (
+            <div
+              key={i}
+              ref={(el) => {
+                feuilles.current[i] = el;
+              }}
+              className={styles.feuille}
+              data-premiere={i === 0 || undefined}
+            >
+              <div className={`${styles.face} ${styles.recto}`} inert={!telephone && i !== etale}>
+                <Contenu n={f.recto} />
+                <div className={styles.transparence} aria-hidden="true">
+                  <Contenu n={f.verso} transparence />
+                </div>
+                <div className={styles.ombreTour} data-ombre-tour />
+              </div>
+              <div className={`${styles.face} ${styles.verso}`} inert={!telephone && i !== etale - 1}>
+                <Contenu n={f.verso} />
+                <div className={styles.transparence} aria-hidden="true">
+                  <Contenu n={f.recto} transparence />
+                </div>
+                <div className={styles.ombreTour} data-ombre-tour />
               </div>
             </div>
-          </div>
-          <div className={styles.feuillet} data-feuille="feuillet" data-entree>
-            <div className={styles.parallaxe} data-profondeur="0.55">
-              <div className={styles.feuilletIncline}>
-                <Image src={feuillet} alt="" fill sizes="(max-width: 767px) 100vw, 610px" className={styles.photo} />
-              </div>
-            </div>
-          </div>
-
-          <article className={styles.page} data-feuille="page" data-entree>
-            <h2 className={styles.manifesto} data-entete>
-              MANIFESTO
-            </h2>
-            <p className={styles.numero} data-entete>
-              01
-            </p>
-            {/* La feuille elle-même, percée de quatre trous (voir la feuille
-                de style) : on voit au travers celle du dessous et la table. */}
-            <div className={styles.papier} aria-hidden="true" />
-            {PERFORATIONS.map((p, i) => (
-              <span
-                key={p.y}
-                className={styles.trou}
-                style={{ "--px": `${p.x}px`, "--py": `${p.y}px`, "--pyp": `${(p.y / 789) * 100}%` } as React.CSSProperties}
-                data-n={i}
-                aria-hidden="true"
-              />
-            ))}
-
-            <div ref={texte} className={styles.texte}>
-              <p>
-                Je m’appelle Juliette Barrère, et Maison Barrère porte le nom de notre maison de famille, celle où
-                j’ai tous mes souvenirs, et que nous appelions simplement{" "}
-                « l’ancienne maison »
-                <Vignette paquet={PAQUETS.maison} label="Photos de l’ancienne maison" />.
-              </p>
-              <p data-espace>
-                J’ai grandi dans le sud-ouest, entre une mère agricultrice et un père dans le transport. De là me
-                vient le goût du geste concret, de la matière et des choses faites pour durer. J’ai fait mes armes
-                aux Beaux-Arts <Vignette paquet={PAQUETS.beauxArts} label="Œuvres" /> près de Marseille, avant de me tourner vers le savoir-faire artisanal.
-              </p>
-              <p>
-                Je crée du verre et de la vaisselle <Vignette paquet={PAQUETS.verre} label="Verres" /> sur mesure pour des restaurants, des hôtels, des particuliers et
-                des dîners de marque. Je conçois aussi du mobilier en bois.
-              </p>
-              <p data-espace>
-                Ce qui me tient à cœur, c’est de sortir de la standardisation. Chaque pièce est pensée pour dialoguer
-                avec la personne qui l’utilise et le lieu qui l’accueille, à mi-chemin entre art contemporain et
-                artisanat.
-              </p>
-              <p data-espace>
-                Basée entre Marseille et Barcelone, je collabore avec des marques et des lieux comme Longchamp, Jonak
-                ou Bus Palladium <Vignette paquet={PAQUETS.marques} label="Collaborations" />.
-              </p>
-            </div>
-
-            <div className={styles.logo} data-logo>
-              <Image src={logo} alt="Maison Barrere, Tableware & Furniture" fill sizes="174px" className={styles.photo} />
-            </div>
-          </article>
+          ))}
         </div>
 
-      </Scene>
-      <Paquets paquets={Object.values(PAQUETS)} zone={texte} lignes={`.${styles.ligne}`} />
+        <div className={styles.pied} data-pied>
+          <button type="button" className={styles.fleche} onClick={() => tourner(-1)} disabled={etale === 0} aria-label="Page précédente">
+            ←
+          </button>
+          <span className={styles.compteur} aria-live="polite">
+            {[gauche, droite]
+              .filter((x): x is number => x !== null)
+              .map((x, i) => (
+                <Fragment key={x}>
+                  {i > 0 && " · "}
+                  {String(x).padStart(2, "0")}
+                </Fragment>
+              ))}
+            <span className={styles.total}> / {String(PAGES.length).padStart(2, "0")}</span>
+          </span>
+          <button type="button" className={styles.fleche} onClick={() => tourner(1)} disabled={etale === N} aria-label="Page suivante">
+            →
+          </button>
+        </div>
+      </div>
     </main>
   );
 }

@@ -11,13 +11,14 @@ import longchamp from "@/assets/archives/longchamp.jpg";
 import bus from "@/assets/archives/bus-palladium.jpg";
 import iconic from "@/assets/archives/iconic-house.jpg";
 import poissonnerie from "@/assets/archives/poissonnerie-kennedy.jpg";
-import exemple from "@/assets/archives/exemple.jpg";
+import maigo from "@/assets/archives/maigo.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import carte from "@/assets/carte/carte.jpg";
 import fumee from "@/assets/contact/fond.jpg";
 import {
   cocktailsTable,
+  grenadeBlanc,
   grenadeLait,
   julietteAtelier,
   matchaTable,
@@ -51,7 +52,7 @@ import styles from "./menu.module.css";
    ne se démonte jamais : posée sous la mise en page, elle attend, inerte. */
 
 const TIRAGES: Record<string, StaticImageData[]> = {
-  "/archives": [jonak, longchamp, bus, iconic, poissonnerie, exemple],
+  "/archives": [jonak, longchamp, maigo, iconic, bus, matchaTable, grenadeBlanc, poissonnerie],
   "/a-propos": [
     julietteAtelier,
     verresTorsades,
