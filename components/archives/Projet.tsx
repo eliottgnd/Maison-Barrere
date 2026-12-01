@@ -18,6 +18,24 @@ import styles from "./projet.module.css";
    fond. Le nom se lit lettre à lettre, la fiche ligne à ligne. En bas, le
    projet précédent et le suivant, en plaques de verre ; les choisir rejoue
    le même vol. Le tirage penche un peu vers la souris, comme tenu en main. */
+/* Le titre s'anime lettre par lettre : chaque mot devient un bloc qui ne
+   se coupe plus (même au trait d'union de « Porte-cigarette »). On règle
+   donc la taille pour que le mot le plus long tienne dans la colonne. */
+function ajusterTitre(racine: HTMLElement | null) {
+  const h = racine?.querySelector<HTMLElement>("[data-titre]");
+  const c = document.createElement("canvas").getContext("2d");
+  if (!h || !c) return;
+  h.style.removeProperty("font-size");
+  const cs = getComputedStyle(h);
+  const taille = parseFloat(cs.fontSize);
+  c.font = `${cs.fontWeight} ${taille}px ${cs.fontFamily}`;
+  const espace = parseFloat(cs.letterSpacing) || 0;
+  const plusLong = Math.max(...(h.textContent ?? "").trim().split(/\s+/).map((m) => c.measureText(m).width + espace * m.length));
+  const place = h.clientWidth;
+  if (plusLong > place) h.style.fontSize = `${Math.floor(taille * (place / plusLong) * 0.97)}px`;
+}
+
+
 export default function Projet({ slug }: { slug: string }) {
   const index = ARCHIVES.findIndex((a) => a.slug === slug);
   const a = ARCHIVES[index];
@@ -33,8 +51,17 @@ export default function Projet({ slug }: { slug: string }) {
   const parti = useRef(false);
 
   useLayoutEffect(() => {
+    const h = racine.current?.querySelector<HTMLElement>("[data-titre]");
+    if (!h) return;
+    const ro = new ResizeObserver(() => ajusterTitre(racine.current));
+    ro.observe(h.parentElement ?? h);
+    return () => ro.disconnect();
+  });
+
+  useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      const titre = SplitText.create("[data-titre]", { type: "words,chars", mask: "chars" });
+      ajusterTitre(racine.current);
+      const titre = SplitText.create("[data-titre]", { type: "words,chars", mask: "chars", charsClass: "lettre" });
       const vol = enVol();
       const t = gsap.timeline({ paused: true });
 
@@ -66,7 +93,7 @@ export default function Projet({ slug }: { slug: string }) {
         { scaleY: 1, duration: 1.1, ease: "bascule" },
         0.35,
       )
-        .from(titre.chars, { yPercent: 105, duration: 1.1, ease: "pose", stagger: 0.03 }, 0.45)
+        .from(titre.chars, { yPercent: 135, duration: 1.1, ease: "pose", stagger: 0.03 }, 0.45)
         .from("[data-ligne]", { autoAlpha: 0, y: 14, duration: 0.9, ease: "pose", stagger: 0.07 }, 0.65)
         .from("[data-suite]", { autoAlpha: 0, y: 24, duration: 1, ease: "pose", stagger: 0.1 }, 0.95);
       entree.current = t;

@@ -66,6 +66,13 @@
   color: var(--encre);
 }
 
+/* Chaque lettre a son masque : on lui laisse la place des jambages (g, p) et des accents plus larges que leur lettre (ï)
+   et des accents, sans changer l'interligne. */
+.titre :global(.lettre-mask) {
+  padding: 0.14em 0.08em 0.2em;
+  margin: -0.14em -0.08em -0.2em;
+}
+
 .couleur {
   display: flex;
   align-items: center;
