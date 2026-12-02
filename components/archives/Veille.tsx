@@ -5,6 +5,8 @@ import Image, { type StaticImageData } from "next/image";
 import { gsap, mouvementReduit } from "@/lib/gsap";
 import { useMenu } from "@/components/menu/MenuProvider";
 import * as photos from "@/lib/photos";
+import paysage from "@/assets/a-propos/paysage.jpg";
+import verreContact from "@/assets/contact/verre.jpg";
 import { ARCHIVES } from "./donnees";
 import styles from "./veille.module.css";
 
@@ -23,14 +25,19 @@ import styles from "./veille.module.css";
    s'effacent et la table revient. */
 
 const ATTENTE = 5000;
-const NOMBRE = 32;
 
+/* Toutes les photos du site, sauf celles de Juliette, chacune une seule
+   fois : les projets des archives, les photos de la maison, la maison de
+   famille et le tirage du contact. Une même image servie deux fois (un
+   projet et sa photo de verres) n'est comptée qu'une fois, et les photos
+   prises en série (« …Deux ») sont écartées de leur jumelle dans le paquet. */
 const IMAGES: StaticImageData[] = (() => {
-  const marque = Object.entries(photos)
-    .filter(([nom]) => !nom.startsWith("juliette"))
-    .map(([, img]) => img as StaticImageData);
-  const toutes = [...ARCHIVES.map((a) => a.image), ...marque];
-  return Array.from({ length: NOMBRE }, (_, i) => toutes[i % toutes.length]);
+  const marque = Object.entries(photos).filter(([nom]) => !nom.startsWith("juliette"));
+  const simples = marque.filter(([nom]) => !nom.endsWith("Deux")).map(([, img]) => img as StaticImageData);
+  const series = marque.filter(([nom]) => nom.endsWith("Deux")).map(([, img]) => img as StaticImageData);
+  const toutes = [...ARCHIVES.map((a) => a.image), ...simples, paysage, verreContact, ...series];
+  const vues = new Set<string>();
+  return toutes.filter((img) => !vues.has(img.src) && vues.add(img.src));
 })();
 
 export default function Veille({ table }: { table: React.RefObject<HTMLElement | null> }) {
