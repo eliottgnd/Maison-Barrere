@@ -300,6 +300,42 @@
   opacity: 0.75;
 }
 
+/* La page polaroid : le cadre blanc occupe presque toute la page, posé
+   un rien de travers, avec sa marge du bas plus épaisse. */
+.polaroid {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  margin: 0;
+  padding: 5.5% 5.5% 0;
+  translate: 0 -50%;
+  rotate: -1.6deg;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 14px 28px -14px rgba(40, 34, 24, 0.35);
+}
+
+.polaroidImage {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+  background: #ddd;
+}
+
+.polaroid figcaption {
+  padding: 1.1em 0 1.6em;
+  font-size: 1.05em;
+  letter-spacing: -0.02em;
+  color: var(--encre-livre);
+}
+
+/* Les planches : quelques tirages posés librement sur la page. */
+.planchePhoto {
+  position: absolute;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
 /* Le colophon, en dernière page. */
 .logoLivre {
   position: absolute;

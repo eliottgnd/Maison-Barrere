@@ -66,7 +66,7 @@ export const ARCHIVES: Archive[] = [
     slug: "iconic-house",
     nom: ["Iconic House"],
     image: iconicHouse,
-    couleur: "#123966",
+    couleur: "#9f7650",
     x: 571,
     y: 410,
     largeur: 138,

@@ -1,6 +1,13 @@
 /* Les photos de la maison : les verres et l'atelier (dossier « transfer
    01a217c1 »), optimisées en WebP à 1600 px au plus. */
 
+import bagues from "@/assets/maison/bagues.webp";
+import carafeStriee from "@/assets/maison/carafe-striee.webp";
+import verreArgentique from "@/assets/maison/verre-argentique.webp";
+import verrePlateau from "@/assets/maison/verre-plateau.webp";
+import verreTabouret from "@/assets/maison/verre-tabouret.webp";
+import verreVague from "@/assets/maison/verre-vague.webp";
+import verresMiroir from "@/assets/maison/verres-miroir.webp";
 import cocktailsBleu from "@/assets/maison/cocktails-bleu.webp";
 import cocktailsBleuDeux from "@/assets/maison/cocktails-bleu-2.webp";
 import cocktailsOmbre from "@/assets/maison/cocktails-ombre.webp";
@@ -35,6 +42,13 @@ import verresOcre from "@/assets/maison/verres-ocre.webp";
 import verresTorsades from "@/assets/maison/verres-torsades.webp";
 
 export {
+  bagues,
+  carafeStriee,
+  verreArgentique,
+  verrePlateau,
+  verreTabouret,
+  verreVague,
+  verresMiroir,
   cocktailsBleu,
   cocktailsBleuDeux,
   cocktailsOmbre,

@@ -13,6 +13,8 @@ import maigo from "@/assets/archives/maigo.jpg";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import fumee from "@/assets/contact/verre.jpg";
 import {
+  bagues,
+  carafeStriee,
   cocktailsTable,
   grenadeBlanc,
   grenadeLait,
@@ -24,6 +26,11 @@ import {
   verreSatinDeux,
   verreSpirale,
   verreTige,
+  verreArgentique,
+  verrePlateau,
+  verreTabouret,
+  verreVague,
+  verresMiroir,
   verresFenetre,
   verresOcre,
   verresTorsades,
@@ -47,8 +54,11 @@ import styles from "./menu.module.css";
    ne se démonte jamais : posée sous la mise en page, elle attend, inerte. */
 
 const TIRAGES: Record<string, StaticImageData[]> = {
-  "/archives": [jonak, longchamp, maigo, bus, matchaTable, grenadeBlanc],
+  "/archives": [jonak, longchamp, maigo, bus, matchaTable, grenadeBlanc, bagues],
   "/a-propos": [
+    verrePlateau,
+    carafeStriee,
+    verreVague,
     verresTorsades,
     cocktailsTable,
     verresFenetre,
@@ -58,8 +68,8 @@ const TIRAGES: Record<string, StaticImageData[]> = {
     verresOcre,
     matchaTable,
   ],
-  "/ou-nous-trouver": [verreFourrure, verrePierre, paysage],
-  "/contact": [verreSatin, fumee, verreTige, verreSatinDeux],
+  "/ou-nous-trouver": [verresMiroir, verreTabouret, verreFourrure, verrePierre, paysage],
+  "/contact": [verreSatin, fumee, verreArgentique, verreTige, verreSatinDeux],
 };
 
 /* La planche : 8 colonnes, 5 rangées, chaque case rattachée à une pièce. */

@@ -10,7 +10,15 @@ import Credit from "@/components/credit/Credit";
 import logo from "@/assets/a-propos/logo.png";
 import paysage from "@/assets/a-propos/paysage.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
-import { grenadeLait, verreNoirBlanc, verresOcre } from "@/lib/photos";
+import {
+  bagues,
+  carafeStriee,
+  verreArgentique,
+  verrePlateau,
+  verreTabouret,
+  verreVague,
+  verresMiroir,
+} from "@/lib/photos";
 import styles from "./a-propos.module.css";
 
 /* Le manifeste, comme un livre.
@@ -36,6 +44,8 @@ type Ligne = {
 type Page =
   | { type: "texte"; lignes: Ligne[]; photo?: { image: StaticImageData; x: number; y: number; largeur: number; legende?: string } }
   | { type: "photo"; image: StaticImageData; legende: string; titre: string }
+  | { type: "polaroid"; image: StaticImageData; legende: string }
+  | { type: "planche"; titre: string; photos: { image: StaticImageData; x: number; y: number; largeur: number; alt: string }[] }
   | { type: "titre" }
   | { type: "colophon" };
 
@@ -77,20 +87,36 @@ const PAGES: Page[] = [
       { t: "et des choses faites pour durer.", x: 30, y: 60 },
     ],
   },
-  { type: "photo", image: juliette, legende: "Juliette Barrère", titre: "L’atelier" },
+  { type: "polaroid", image: juliette, legende: "Juliette Barrère" },
   {
     type: "texte",
     lignes: [
-      { t: "J’ai fait mes armes", x: 18, y: 26 },
-      { t: "aux Beaux-Arts", x: 36, y: 31, style: "cap" },
-      { t: "près de Marseille,", x: 50, y: 36 },
-      { t: "avant de me tourner", x: 22, y: 54 },
-      { t: "vers le savoir-faire", x: 38, y: 58.5 },
-      { t: "artisanal.", x: 62, y: 63 },
+      { t: "J’ai fait mes armes", x: 14, y: 14 },
+      { t: "aux Beaux-Arts", x: 30, y: 19, style: "cap" },
+      { t: "près de Marseille,", x: 44, y: 24 },
+      { t: "avant de me tourner", x: 16, y: 36 },
+      { t: "vers le savoir-faire", x: 30, y: 40.5 },
+      { t: "artisanal.", x: 52, y: 45 },
+    ],
+    photo: { image: verreArgentique, x: 48, y: 56, largeur: 32 },
+  },
+  {
+    type: "planche",
+    titre: "Beaux-Arts",
+    photos: [
+      { image: verreTabouret, x: 10, y: 13, largeur: 40, alt: "Un verre à pied ondulé sur un tabouret noir" },
+      { image: carafeStriee, x: 54, y: 30, largeur: 35, alt: "Une carafe striée" },
+      { image: verreVague, x: 18, y: 58, largeur: 33, alt: "Un verre de vin au pied en vague" },
     ],
   },
-  { type: "photo", image: verreNoirBlanc, legende: "Verre soufflé", titre: "Beaux-Arts" },
-  { type: "photo", image: verresOcre, legende: "Verres sur mesure", titre: "Le verre" },
+  {
+    type: "planche",
+    titre: "Le verre",
+    photos: [
+      { image: verresMiroir, x: 11, y: 13, largeur: 50, alt: "Des verres soufflés posés sur un miroir" },
+      { image: bagues, x: 50, y: 55, largeur: 37, alt: "Des bagues de verre serties d’or et d’argent" },
+    ],
+  },
   {
     type: "texte",
     lignes: [
@@ -126,7 +152,7 @@ const PAGES: Page[] = [
       { t: "et artisanat.", x: 62, y: 61, style: "italique" },
     ],
   },
-  { type: "photo", image: grenadeLait, legende: "Grenade, lait", titre: "Sur la table" },
+  { type: "photo", image: verrePlateau, legende: "Sur un plateau de bois", titre: "Sur la table" },
   {
     type: "texte",
     lignes: [
@@ -198,6 +224,33 @@ function Contenu({ n }: { n: number }) {
           et mobilier en bois.
         </p>
         <p className={styles.colophonBas}>{lien("/contact", "Écrire à l’atelier")}</p>
+      </>
+    );
+  } else if (p.type === "polaroid") {
+    /* Toute la page est un polaroid : le tirage carré, la marge épaisse en
+       bas, et la légende écrite dedans. */
+    corps = (
+      <figure className={styles.polaroid} data-ligne>
+        <div className={styles.polaroidImage}>
+          <Image src={p.image} alt={p.legende} fill sizes="(max-width: 767px) 80vw, 34vw" quality={90} className={styles.photo} />
+        </div>
+        <figcaption>{p.legende}</figcaption>
+      </figure>
+    );
+  } else if (p.type === "planche") {
+    corps = (
+      <>
+        <p className={styles.enTete}>{p.titre}</p>
+        {p.photos.map((f, i) => (
+          <div
+            key={i}
+            className={styles.planchePhoto}
+            style={{ left: `${f.x}%`, top: `${f.y}%`, width: `${f.largeur}%`, aspectRatio: `${f.image.width} / ${f.image.height}` }}
+            data-ligne
+          >
+            <Image src={f.image} alt={f.alt} fill sizes="(max-width: 767px) 50vw, 16vw" className={styles.photo} />
+          </div>
+        ))}
       </>
     );
   } else if (p.type === "photo") {
