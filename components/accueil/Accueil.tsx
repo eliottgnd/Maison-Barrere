@@ -8,7 +8,6 @@ import { useEntree, useMenu } from "@/components/menu/MenuProvider";
 import {
   cocktailsTable,
   grenadeLait,
-  julietteAtelier,
   verreNoirBlanc,
   verreSatin,
   verreSpirale,
@@ -37,17 +36,8 @@ import styles from "./accueil.module.css";
 
 const NOM = "Maison Barrere";
 
-/* Les tirages du folioscope : les verres de la maison, et Juliette. */
-const TIRAGES = [
-  verresMarbre,
-  verreNoirBlanc,
-  cocktailsTable,
-  grenadeLait,
-  verreSpirale,
-  verresCouches,
-  verreSatin,
-  julietteAtelier,
-];
+/* Les tirages du folioscope : les verres de la maison. */
+const TIRAGES = [verresMarbre, verreNoirBlanc, cocktailsTable, grenadeLait, verreSpirale, verresCouches, verreSatin];
 
 /* Le cadre, une fois ouvert entre les deux mots. */
 const CADRE = { l: 132, h: 176 };
@@ -59,6 +49,10 @@ export default function Accueil() {
   const seuil = useRef<HTMLButtonElement>(null);
   const titre = useRef<HTMLSpanElement>(null);
   const entrer = useRef<HTMLSpanElement>(null);
+  const indice = useRef<HTMLParagraphElement>(null);
+  const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const boucle = useRef<gsap.core.Timeline | null>(null);
+  const decoupe = useRef<SplitText | null>(null);
   const galerie = useRef<HTMLDivElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
   const etat = useRef<"arrivee" | "repos" | "intro">("arrivee");
@@ -69,10 +63,39 @@ export default function Accueil() {
     ouvrirRef.current = ouvrir;
   });
 
+  /* L'invitation : si personne ne vient sur le nom, ses lettres ondulent
+     de temps en temps et « Cliquer pour entrer » paraît dessous. Elle se
+     tait dès qu'on survole ou qu'on clique. */
+  const arreterIndice = () => {
+    if (minuteur.current) clearTimeout(minuteur.current);
+    minuteur.current = null;
+    boucle.current?.kill();
+    boucle.current = null;
+    decoupe.current?.revert();
+    decoupe.current = null;
+    gsap.to(indice.current, { autoAlpha: 0, y: 4, duration: 0.25, ease: "power2.in", overwrite: true });
+  };
+  const programmerIndice = (delai = 2) => {
+    arreterIndice();
+    minuteur.current = setTimeout(() => {
+      if (etat.current !== "repos" || seuil.current?.matches(":hover")) return;
+      gsap.fromTo(indice.current, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "pose", overwrite: true });
+      if (mouvementReduit() || !titre.current) return;
+      decoupe.current = SplitText.create(titre.current, { type: "chars" });
+      boucle.current = gsap
+        .timeline({ repeat: -1, repeatDelay: 2.6, delay: 0.3 })
+        .to(decoupe.current.chars, { y: -7, duration: 0.32, ease: "power2.out", stagger: 0.035 })
+        .to(decoupe.current.chars, { y: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.035 }, 0.2);
+    }, delai * 1000);
+  };
+  useEffect(() => () => arreterIndice(), []);
+
   /* Le survol : le nom se floute et laisse « Entrer », et inversement.
      Rapide : la main n'attend pas. */
   const survoler = (oui: boolean) => {
     if (etat.current !== "repos") return;
+    if (oui) arreterIndice();
+    else programmerIndice(3);
     const d = mouvementReduit() ? 0 : 1;
     const sortant = oui ? titre.current : entrer.current;
     const entrant = oui ? entrer.current : titre.current;
@@ -101,6 +124,7 @@ export default function Accueil() {
     etat.current = "arrivee";
     if (mouvementReduit()) {
       etat.current = "repos";
+      programmerIndice();
       return;
     }
     const t = SplitText.create(el, { type: "chars" });
@@ -111,6 +135,7 @@ export default function Accueil() {
           etat.current = "repos";
           // La souris attendait déjà sur le nom : il se change tout de suite.
           if (seuil.current?.matches(":hover")) survoler(true);
+          else programmerIndice();
         },
       })
       .fromTo(
@@ -232,6 +257,7 @@ export default function Accueil() {
 
   const entrerDansLaMaison = () => {
     if (etat.current === "intro") return;
+    arreterIndice();
     etat.current = "intro";
     if (mouvementReduit()) {
       ouvrir("intro");
@@ -291,6 +317,11 @@ export default function Accueil() {
           Entrer
         </span>
       </button>
+
+      <p ref={indice} className={styles.indice} aria-hidden="true">
+        <span className={styles.indiceSouris}>Cliquer pour entrer</span>
+        <span className={styles.indiceDoigt}>Toucher pour entrer</span>
+      </p>
 
       <p className={`${styles.coin} ${styles.coinGauche}`} data-coin data-entree>
         Tableware &amp; Furniture

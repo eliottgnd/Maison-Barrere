@@ -9,17 +9,13 @@ import { useMenu } from "./MenuProvider";
 import jonak from "@/assets/archives/jonak.jpg";
 import longchamp from "@/assets/archives/longchamp.jpg";
 import bus from "@/assets/archives/bus-palladium.jpg";
-import iconic from "@/assets/archives/iconic-house.jpg";
 import maigo from "@/assets/archives/maigo.jpg";
-import juliette from "@/assets/a-propos/juliette.jpg";
 import paysage from "@/assets/a-propos/paysage.jpg";
-import carte from "@/assets/carte/carte.jpg";
 import fumee from "@/assets/contact/verre.jpg";
 import {
   cocktailsTable,
   grenadeBlanc,
   grenadeLait,
-  julietteAtelier,
   matchaTable,
   verreFourrure,
   verreGris,
@@ -51,20 +47,18 @@ import styles from "./menu.module.css";
    ne se démonte jamais : posée sous la mise en page, elle attend, inerte. */
 
 const TIRAGES: Record<string, StaticImageData[]> = {
-  "/archives": [jonak, longchamp, maigo, iconic, bus, matchaTable, grenadeBlanc],
+  "/archives": [jonak, longchamp, maigo, bus, matchaTable, grenadeBlanc],
   "/a-propos": [
-    julietteAtelier,
     verresTorsades,
     cocktailsTable,
     verresFenetre,
     grenadeLait,
     verreGris,
-    juliette,
     verreSpirale,
     verresOcre,
     matchaTable,
   ],
-  "/ou-nous-trouver": [carte, verreFourrure, verrePierre, paysage],
+  "/ou-nous-trouver": [verreFourrure, verrePierre, paysage],
   "/contact": [verreSatin, fumee, verreTige, verreSatinDeux],
 };
 

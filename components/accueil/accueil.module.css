@@ -50,6 +50,36 @@
   visibility: hidden;
 }
 
+/* L'invitation à cliquer, sous le nom. */
+.indice {
+  position: absolute;
+  top: calc(50% + 34px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.indiceDoigt {
+  display: none;
+}
+
+@media (hover: none) {
+  .indiceSouris {
+    display: none;
+  }
+
+  .indiceDoigt {
+    display: inline;
+  }
+}
+
 /* Les mentions des coins. */
 .coin {
   position: absolute;
