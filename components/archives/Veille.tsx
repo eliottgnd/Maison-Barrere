@@ -141,14 +141,16 @@ export default function Veille({ table }: { table: React.RefObject<HTMLElement |
 
     const t = gsap.timeline({ repeat: -1, defaults: { ease: "pose" } });
     t
-      // 1. la rosace
+      // 1. la rosace. Les décalages sont des durées totales (`amount`) :
+      // l'enchaînement ne dépend pas du nombre de photos, et chaque geste
+      // commence quand le précédent est fini, sinon ils se contrarient.
       .set(roue, { rotation: 0 })
-      .to(cartes, { ...anneau(R), scale: 1, duration: 1.3, stagger: { each: 0.025, from: "start" } })
-      .to(roue, { rotation: 140, duration: 3.6, ease: "none" }, 0)
-      .to(cartes, { ...anneau(R * 0.55), scale: 0.7, duration: 0.9, ease: "power3.inOut" }, 1.4)
-      .to(cartes, { ...anneau(R * 1.18), scale: 1.08, duration: 1, ease: "power3.inOut" }, 2.4)
-      // 2. l'éclat
-      .addLabel("eclat", 3.6)
+      .to(cartes, { ...anneau(R), scale: 1, duration: 1.1, stagger: { amount: 0.9, from: "start" } }, 0)
+      .to(roue, { rotation: 140, duration: 4.4, ease: "none" }, 0)
+      .to(cartes, { ...anneau(R * 0.55), scale: 0.7, duration: 0.9, ease: "power3.inOut" }, 2.1)
+      .to(cartes, { ...anneau(R * 1.18), scale: 1.08, duration: 1, ease: "power3.inOut" }, 3.1)
+      // 2. l'éclat : chaque tirage se redresse par le plus court chemin
+      .addLabel("eclat", 4.3)
       .to(roue, { rotation: 0, duration: 1.4, ease: "expo.out" }, "eclat")
       .to(
         cartes,
@@ -156,26 +158,26 @@ export default function Veille({ table }: { table: React.RefObject<HTMLElement |
           x: () => hasard(-vw * 0.46, vw * 0.46),
           y: () => hasard(-vh * 0.44, vh * 0.44),
           scale: () => hasard(0.35, 1.05),
-          rotation: () => hasard(-6, 6),
+          rotation: () => `${hasard(-6, 6)}_short`,
           duration: 1.4,
           ease: "expo.out",
-          stagger: { each: 0.008, from: "random" },
+          stagger: { amount: 0.35, from: "random" },
         },
         "eclat",
       )
-      .to(cartes, { y: "-=24", duration: 1.6, ease: "sine.inOut" }, "eclat+=1.3")
+      .to(cartes, { y: "-=24", duration: 0.8, ease: "sine.inOut" }, "eclat+=1.8")
       // 3. la colonne
-      .addLabel("colonne", "eclat+=2.6")
+      .addLabel("colonne", "eclat+=2.7")
       .to(
         cartes,
-        { x: 0, y: (i) => (i - milieu) * h * 0.82, scale: 0.8, rotation: 0, duration: 1.1, ease: "power3.inOut", stagger: { each: 0.01, from: "random" } },
+        { x: 0, y: (i) => (i - milieu) * h * 0.82, scale: 0.8, rotation: 0, duration: 1.1, ease: "power3.inOut", stagger: { amount: 0.4, from: "random" } },
         "colonne",
       )
-      .to(cartes, { y: `-=${h * 3}`, duration: 1.2, ease: "power2.inOut" }, "colonne+=1.2")
+      .to(cartes, { y: `-=${h * 3}`, duration: 1.2, ease: "power2.inOut" }, "colonne+=1.6")
       // 4. un seul tirage
-      .addLabel("pile", "colonne+=2.4")
+      .addLabel("pile", "colonne+=2.9")
       .set(cartes, { zIndex: (i) => (i === 0 ? n + 1 : i) }, "pile")
-      .to(cartes, { x: 0, y: 0, scale: 1.35, duration: 0.9, ease: "power3.inOut", stagger: { each: 0.006, from: "edges" } }, "pile")
+      .to(cartes, { x: 0, y: 0, scale: 1.35, duration: 0.9, ease: "power3.inOut", stagger: { amount: 0.25, from: "edges" } }, "pile")
       // 5. l'éventail en tranches
       .addLabel("eventail", "pile+=1.6")
       .to(cartes, { x: (i) => (i - milieu) * w * 0.16, duration: 0.9, ease: "power3.inOut" }, "eventail")
