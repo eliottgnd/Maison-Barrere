@@ -1,0 +1,470 @@
+/* Le livre ouvert sur une table claire. La page fait --l de large et
+   1,4 × --l de haut ; tout le texte se règle sur elle, pour que la mise en
+   page tienne à toutes les tailles. */
+
+.apropos {
+  --table: #e8e7e2;
+  --papier: #fbfaf6;
+  --encre-livre: #1c1b19;
+  --l: min(42vw, calc((100dvh - 190px) / 1.4));
+  position: relative;
+  min-height: 100dvh;
+  background: var(--table);
+  overflow-x: clip;
+  display: grid;
+  place-items: center;
+  color: var(--encre-livre);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.table {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: 96px 0 28px;
+  perspective: 2600px;
+  perspective-origin: 50% 40%;
+}
+
+.livre {
+  position: relative;
+  width: calc(var(--l) * 2);
+  height: calc(var(--l) * 1.4);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  font-size: calc(var(--l) * 0.029);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+/* L'ombre du livre sur la table. */
+.livre::before {
+  content: "";
+  position: absolute;
+  inset: 3% -1% -3%;
+  border-radius: 6px;
+  background: rgba(40, 34, 24, 0.28);
+  filter: blur(22px);
+  transform: translateZ(-2px);
+  pointer-events: none;
+}
+
+/* --- Les gardes et les feuilles ---------------------------------------- */
+
+.garde,
+.face {
+  position: absolute;
+  inset: 0;
+  background: var(--papier);
+  overflow: hidden;
+}
+
+.garde {
+  width: 50%;
+}
+
+.gardeGauche {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+  /* l'épaisseur des pages, sur la tranche */
+  box-shadow:
+    -1px 1px 0 #ecebe5,
+    -2px 2px 0 #dedcd4,
+    -3px 2px 0 #ecebe5,
+    -4px 3px 0 #d9d6cd;
+}
+
+.gardeDroite {
+  left: 50%;
+  border-radius: 0 3px 3px 0;
+  box-shadow:
+    1px 1px 0 #ecebe5,
+    2px 2px 0 #dedcd4,
+    3px 2px 0 #ecebe5,
+    4px 3px 0 #d9d6cd;
+}
+
+/* Le pli central creuse le papier. */
+.gardeGauche::after,
+.verso::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.13), rgba(0, 0, 0, 0.04) 4%, transparent 12%);
+  pointer-events: none;
+}
+
+.gardeDroite::after,
+.recto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.04) 4%, transparent 12%);
+  pointer-events: none;
+}
+
+.logoGarde {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  aspect-ratio: 1200 / 201;
+  translate: -50% -50%;
+}
+
+.logoImage {
+  object-fit: contain;
+}
+
+.feuille {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+}
+
+.face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.recto {
+  border-radius: 0 3px 3px 0;
+}
+
+.verso {
+  transform: rotateY(180deg);
+  border-radius: 3px 0 0 3px;
+}
+
+/* L'ombre qui passe sur la page pendant qu'elle tourne. */
+.ombreTour {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 60%, rgba(255, 255, 255, 0.1));
+}
+
+.verso .ombreTour {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 60%, rgba(255, 255, 255, 0.1));
+}
+
+
+/* --- La page ------------------------------------------------------------ */
+
+.contenu {
+  position: absolute;
+  inset: 0;
+}
+
+.ligne {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.cap {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 0.82em;
+  font-weight: 500;
+}
+
+.grand {
+  font-size: 2.3em;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.italique {
+  color: var(--gris-label);
+}
+
+.lien {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.5px;
+  text-underline-offset: 0.2em;
+  transition: opacity 0.3s ease;
+}
+
+.lien:hover {
+  opacity: 0.55;
+}
+
+.folio {
+  position: absolute;
+  bottom: 5.5%;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.contenu[data-cote="droite"] .folio {
+  right: 9%;
+}
+
+.contenu[data-cote="gauche"] .folio {
+  left: 9%;
+}
+
+/* La page de titre. */
+.titreLivre,
+.sousTitre,
+.lieuxLivre,
+.indice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.titreLivre {
+  top: 37%;
+  font-size: 2em;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.sousTitre {
+  top: calc(37% + 2.6em);
+  color: var(--gris-label);
+}
+
+.lieuxLivre {
+  bottom: 9%;
+  font-size: 0.85em;
+}
+
+.indice {
+  bottom: 4.5%;
+  font-size: 0.8em;
+  color: var(--gris-label);
+}
+
+/* Une vignette posée dans une page de texte. */
+.vignette {
+  position: absolute;
+  margin: 0;
+}
+
+.vignetteImage {
+  position: relative;
+  width: 100%;
+}
+
+.vignette figcaption {
+  margin-top: 0.7em;
+  font-size: 0.8em;
+  color: var(--gris-label);
+}
+
+/* Les pages de photo : un petit tirage au centre de la page blanche. */
+.enTete {
+  position: absolute;
+  top: 6%;
+  right: 9%;
+  margin: 0;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.contenu[data-cote="gauche"] .enTete {
+  right: auto;
+  left: 9%;
+}
+
+.tirage {
+  position: absolute;
+  left: 27%;
+  top: 30%;
+  width: 46%;
+  aspect-ratio: 4 / 5;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.legende {
+  position: absolute;
+  left: 27%;
+  top: calc(30% + 46% * 1.25 / 1.4 + 2%);
+  margin: 0;
+  font-size: 0.8em;
+  opacity: 0.75;
+}
+
+/* La page polaroid : le cadre blanc occupe presque toute la page, posé
+   un rien de travers, avec sa marge du bas plus épaisse. */
+.polaroid {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  margin: 0;
+  padding: 5.5% 5.5% 0;
+  translate: 0 -50%;
+  rotate: -1.6deg;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 14px 28px -14px rgba(40, 34, 24, 0.35);
+}
+
+.polaroidImage {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+  background: #ddd;
+}
+
+.polaroid figcaption {
+  padding: 1.1em 0 1.6em;
+  font-size: 1.05em;
+  letter-spacing: -0.02em;
+  color: var(--encre-livre);
+}
+
+/* Les planches : quelques tirages posés librement sur la page. */
+.planchePhoto {
+  position: absolute;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+/* Le colophon, en dernière page. */
+.logoLivre {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 40%;
+  aspect-ratio: 1200 / 201;
+  translate: -50% 0;
+}
+
+.colophon,
+.colophonBas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.colophon {
+  top: 52%;
+  color: var(--gris-label);
+}
+
+.colophonBas {
+  bottom: 12%;
+  font-size: 0.9em;
+}
+
+/* --- Sous le livre : le folio courant et les flèches -------------------- */
+
+.pied {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  letter-spacing: -0.4px;
+}
+
+/* Les flèches : nues, un trait fin qui glisse vers où l'on va. */
+.fleche {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  color: #000;
+  transition: opacity 0.3s ease;
+}
+
+.icone {
+  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fleche[data-sens="apres"]:hover:not(:disabled) .icone {
+  translate: 4px 0;
+}
+
+.fleche[data-sens="avant"]:hover:not(:disabled) .icone {
+  translate: -4px 0;
+}
+
+.fleche:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.compteur {
+  min-width: 92px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  opacity: 0.45;
+}
+
+/* --- Téléphone : les pages se suivent ------------------------------------ */
+
+@media (max-width: 767px) {
+  .apropos {
+    --l: calc(100vw - 32px);
+  }
+
+  .table {
+    padding: 92px 16px 40px;
+    perspective: none;
+  }
+
+  .livre {
+    width: var(--l);
+    height: auto;
+    display: grid;
+    gap: 16px;
+    cursor: default;
+    font-size: calc(var(--l) * 0.036);
+  }
+
+  .livre::before,
+  .garde,
+  .ombreTour,
+  .pied {
+    display: none;
+  }
+
+  .feuille {
+    position: static;
+    width: auto;
+    height: auto;
+    display: grid;
+    gap: 16px;
+    transform: none !important;
+    visibility: visible !important;
+  }
+
+  .face {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 1 / 1.4;
+    transform: none;
+    border-radius: 3px;
+    box-shadow: 0 8px 24px -12px rgba(40, 34, 24, 0.35);
+  }
+
+  .recto::after,
+  .verso::after {
+    display: none;
+  }
+
+  .indice {
+    display: none;
+  }
+}

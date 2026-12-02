@@ -1,0 +1,164 @@
+:root {
+  --creme: #fffef6;
+  --encre: #0b0b0b;
+  --ardoise: #8b9aa2;
+  --gris-label: #646464;
+  --gris-saisie: #313131;
+
+  /* SF Pro sur les appareils Apple, Inter partout ailleurs : la maquette est
+     dessinée en SF Pro, qui ne peut pas être servie depuis le site. */
+  --police: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: #fff;
+  color: #000;
+  font-family: var(--police);
+  font-size: 16px;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ardoise);
+  outline-offset: 3px;
+}
+
+/* Les éléments qui entrent en scène restent masqués tant que GSAP ne les a
+   pas pris en main. La classe `js` est posée par un script synchrone avant
+   le premier rendu : sans JavaScript, rien n'est caché. */
+.js [data-entree] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-entree] {
+    visibility: visible;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Le verre ----------------------------------------------------------
+
+   `.verre` : une plaque de verre posée sur la page. Dépolie partout ;
+   réfractée sur les moteurs qui le savent (classe `liquide`, posée par
+   components/verre/Verre.tsx). Le reflet (`::after`) suit la souris. */
+
+.verre {
+  --teinte: rgba(255, 255, 255, 0.1);
+  position: relative;
+  isolation: isolate;
+  background: var(--teinte);
+  backdrop-filter: blur(16px) saturate(1.7) brightness(1.04);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7) brightness(1.04);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.6),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 18px rgba(255, 255, 255, 0.16),
+    0 10px 30px -14px rgba(0, 0, 0, 0.35);
+}
+
+.liquide .verre {
+  backdrop-filter: url(#verre-liquide) blur(2.5px) saturate(1.8) brightness(1.06);
+}
+
+/* Le liseré : plus vif en haut à gauche, d'où vient la lumière. */
+.verre::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.75),
+    rgba(255, 255, 255, 0.1) 35%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.35)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Le reflet : une tache de lumière qui suit le pointeur. */
+.verre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    120px circle at var(--mx, 30%) var(--my, 0%),
+    rgba(255, 255, 255, 0.38),
+    rgba(255, 255, 255, 0) 70%
+  );
+  opacity: calc(0.35 + var(--reflet, 0) * 0.65);
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+/* Verre fumé : la même plaque, teintée de noir (fonds clairs). */
+.verre[data-teinte="fume"] {
+  --teinte: rgba(0, 0, 0, 0.08);
+}

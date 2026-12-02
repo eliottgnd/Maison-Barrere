@@ -1,0 +1,35 @@
+.cadre {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.plateau {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 832px;
+  transform-origin: 0 0;
+}
+
+/* Tant que l'échelle n'est pas calculée, le plateau ne s'affiche pas : il
+   apparaîtrait une image à la taille de la maquette avant de se caler. */
+:global(.js) .plateau:not([data-pret]) {
+  visibility: hidden;
+}
+
+@media (max-width: 767px) {
+  .cadre[data-fluide] {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .cadre[data-fluide] .plateau {
+    position: relative;
+    width: auto;
+    height: auto;
+  }
+}

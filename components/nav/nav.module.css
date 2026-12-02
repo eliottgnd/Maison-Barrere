@@ -1,0 +1,296 @@
+.nav {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.groupe {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.puce {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 137px;
+  height: 80px;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.64px;
+  line-height: normal;
+  white-space: nowrap;
+  text-align: left;
+  color: #000;
+  pointer-events: auto;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.haut {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* --- Menu : une puce qui s'étire en panneau ------------------------- */
+
+/* L'emplacement garde la place de la puce fermée ; le panneau, posé
+   dessus, peut grandir sans pousser les autres puces. */
+.emplacement {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  width: 138px;
+  height: 80px;
+  pointer-events: auto;
+}
+
+.panneau {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 138px;
+  height: 80px;
+  border-radius: 12px;
+  overflow: hidden;
+  color: #000;
+  will-change: transform, width, height;
+}
+
+/* Ouvert, le verre se dépolit davantage : il passe sur la page. */
+.panneau[data-ouvert] {
+  --teinte: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+}
+
+:global(.liquide) .panneau[data-ouvert] {
+  backdrop-filter: url(#verre-liquide) blur(22px) saturate(1.8);
+}
+
+/* Fermée, toute la puce est le bouton ; ouverte, seul son haut. */
+.entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 138px;
+  height: 80px;
+  padding: 10px;
+}
+
+.panneau[data-ouvert] .entete {
+  height: 40px;
+}
+
+.panneau:active:not([data-ouvert]) {
+  scale: 0.97;
+}
+
+.panneau {
+  transition: scale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chevron {
+  flex: none;
+  margin-top: 3px;
+  transition:
+    rotate 0.6s cubic-bezier(0.77, 0, 0.18, 1),
+    translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.panneau[data-ouvert] .chevron {
+  rotate: 180deg;
+}
+
+.panneau:not([data-ouvert]):hover .chevron {
+  translate: 0 2px;
+}
+
+.entete {
+  font-size: 16px;
+  letter-spacing: -0.64px;
+  line-height: normal;
+  text-align: left;
+}
+
+/* Le focus clavier entoure la puce entière plutôt que le seul bouton. */
+.entete:focus-visible {
+  outline: none;
+}
+
+.panneau:has(.entete:focus-visible) {
+  outline: 2px solid var(--ardoise);
+  outline-offset: 3px;
+}
+
+/* « Menu » et « Fermer » se relaient en glissant dans la même case. */
+.libelle {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+}
+
+.libelle > span {
+  grid-area: 1 / 1;
+}
+
+.pieces {
+  list-style: none;
+  padding: 0 10px 12px;
+}
+
+.piece {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 20px;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+.piece[aria-current="page"] {
+  opacity: 0.45;
+}
+
+.flechePiece {
+  display: block;
+  width: 17px;
+  height: 20px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flechePiece svg {
+  display: block;
+}
+
+.piece:hover .flechePiece,
+.piece:focus-visible .flechePiece {
+  opacity: 1;
+  transform: none;
+}
+
+.piedMenu {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  opacity: 0.6;
+}
+
+/* --- Étape précédente du fil : un lien de verre ---------------------- */
+
+.retour {
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lien:hover .retour,
+.lien:focus-visible .retour {
+  transform: translateX(-4px);
+}
+
+/* --- Instagram ------------------------------------------------------- */
+
+.instagram {
+  min-width: 138px;
+}
+
+.fleche {
+  display: block;
+  width: 17px;
+  height: 20px;
+  margin: -2px -2px 0 0;
+  overflow: hidden;
+}
+
+.fleche svg {
+  display: block;
+}
+
+.instagram:hover .fleche svg {
+  animation: sortie 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+@keyframes sortie {
+  0% {
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(120%, -120%);
+  }
+  46% {
+    transform: translate(-120%, 120%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* --- Thème sombre (le manifeste) ------------------------------------- */
+
+.nav[data-theme="sombre"] .panneau,
+.nav[data-theme="sombre"] .lien,
+.nav[data-theme="sombre"] .instagram {
+  color: var(--creme);
+}
+
+.nav[data-theme="sombre"] .panneau[data-ouvert] {
+  --teinte: rgba(20, 20, 20, 0.6);
+}
+
+.nav[data-theme="sombre"] .piece {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+/* --- Téléphone -------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .nav {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .groupe {
+    gap: 10px;
+  }
+
+  .puce {
+    min-width: 0;
+    height: 64px;
+    padding: 9px;
+  }
+
+  /* Le fil se réduit à la pièce courante ; Instagram est dans le menu. */
+  .lien,
+  .instagram {
+    display: none;
+  }
+
+  .nav[data-theme="sombre"] .panneau:not([data-ouvert]) {
+    --teinte: rgba(11, 11, 11, 0.55);
+  }
+}

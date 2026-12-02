@@ -1,0 +1,122 @@
+.archives {
+  background: #fff;
+  min-height: 100dvh;
+}
+
+.table {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+}
+
+.carte {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--largeur);
+  will-change: transform;
+}
+
+.poignee {
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.poignee:active {
+  cursor: grabbing;
+}
+
+.tirage {
+  position: relative;
+  height: 183px;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+  transition: scale 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.legende {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.pastille {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  transition: rotate 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.nom {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.5px;
+  font-size: 16px;
+  letter-spacing: -0.64px;
+  line-height: normal;
+  color: #000;
+  white-space: nowrap;
+}
+
+/* Au survol, le tirage s'approche et la pastille tourne d'un quart ; les
+   autres s'effacent un peu pour le laisser seul. */
+@media (hover: hover) and (pointer: fine) {
+  .carte:hover .image {
+    scale: 1.07;
+  }
+
+  .carte:hover .pastille {
+    rotate: 90deg;
+  }
+
+  .parallaxe {
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .table:has(.carte:hover) .carte:not(:hover) .parallaxe {
+    opacity: 0.35;
+  }
+}
+
+/* Téléphone : une planche-contact en deux colonnes. */
+@media (max-width: 767px) {
+  .table {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 16px;
+    padding: 112px 16px 48px;
+  }
+
+  .carte {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+  }
+
+  .poignee {
+    cursor: pointer;
+    touch-action: auto;
+  }
+
+  .figure {
+    gap: 12px;
+  }
+
+  .tirage {
+    height: auto;
+    aspect-ratio: 137 / 183;
+  }
+}

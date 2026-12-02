@@ -1,0 +1,324 @@
+.contact {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--creme);
+}
+
+/* Le tirage : la photo dans une marge de papier blanc, posée de biais. */
+.tirage {
+  /* Centré sans transformation : l'entrée animée (GSAP) les réécrit. */
+  position: absolute;
+  inset: 0;
+  width: min(62vw, 760px);
+  height: fit-content;
+  margin: auto;
+  padding: 14px 14px 0;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 30px 60px -30px rgba(0, 0, 0, 0.45);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.7s ease;
+}
+
+.cliche {
+  position: relative;
+  aspect-ratio: 2000 / 1128;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.legende {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 2px 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+}
+
+/* Le formulaire ouvert : le tirage s'efface derrière. */
+.contact:has(.panneau[data-ouvert]) .tirage {
+  opacity: 0.35;
+  filter: blur(3px);
+}
+
+.coin {
+  position: absolute;
+  bottom: 20px;
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+}
+
+.coinGauche {
+  left: 20px;
+}
+
+.coinDroit {
+  right: 20px;
+  transition: color 0.3s ease;
+}
+
+.coinDroit:hover {
+  color: #000;
+}
+
+@media (max-width: 767px) {
+  .tirage {
+    width: calc(100vw - 32px);
+    padding: 8px 8px 0;
+  }
+
+  .credit {
+    bottom: 36px;
+  }
+
+  .coinGauche {
+    display: none;
+  }
+}
+
+/* La photo respire à peine, comme la fumée qui l'occupait avant. */
+.image {
+  object-fit: cover;
+  animation: respire 18s ease-in-out infinite alternate;
+}
+
+@keyframes respire {
+  from {
+    scale: 1.06;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    animation: none;
+  }
+}
+
+/* La pastille : 146 × 47, centrée. Ouverte, elle prend 616 × 592 ; ses
+   dimensions sont animées par GSAP (voir Contact.tsx). */
+.panneau {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 150px;
+  height: 47px;
+  padding: 10px;
+  border-radius: 4px;
+  background: #000;
+  color: var(--creme);
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.6);
+}
+
+.entete {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 27px;
+  font-size: 16px;
+  letter-spacing: -0.64px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.icone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.dots,
+.croix {
+  grid-area: 1 / 1;
+}
+
+.panneau:not([data-ouvert]) .entete:hover .dots {
+  rotate: 180deg;
+}
+
+.dots {
+  transition: rotate 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.formulaire {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(576px, calc(100vw - 72px));
+  visibility: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.champs {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 16px;
+  font-weight: 590;
+  letter-spacing: -0.48px;
+  color: var(--gris-label);
+}
+
+.saisie {
+  width: 100%;
+  font-size: 20px;
+  font-weight: 590;
+  letter-spacing: -0.6px;
+  line-height: normal;
+  color: var(--creme);
+  caret-color: var(--creme);
+}
+
+.saisie::placeholder {
+  color: var(--gris-saisie);
+  opacity: 1;
+}
+
+/* Le trait qui s'allume sous le champ tient lieu de contour de focus. */
+.saisie:focus-visible {
+  outline: none;
+}
+
+textarea.saisie {
+  height: 148px;
+  resize: none;
+}
+
+/* Le trait sous chaque champ, et sa doublure claire qui le parcourt quand
+   le champ a la main. */
+.trait {
+  position: relative;
+  display: block;
+  height: 1px;
+}
+
+.traitImage {
+  width: 100%;
+  height: 1px;
+}
+
+.trait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--creme);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.champ:focus-within .trait::after {
+  transform: scaleX(1);
+}
+
+.piege {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pied {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+
+.envoyer {
+  position: relative;
+  font-size: 20px;
+  font-weight: 590;
+  letter-spacing: -0.6px;
+  color: #fff;
+}
+
+.envoyer::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.envoyer:hover::after,
+.envoyer:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+
+.envoyer:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.statut {
+  font-size: 14px;
+  letter-spacing: -0.4px;
+  color: var(--ardoise);
+}
+
+/* Sur téléphone, la boîte se centre sous la puce « Menu ». */
+@media (max-width: 767px) {
+  .panneau {
+    top: calc(50% + 48px);
+  }
+}
+
+.statut a {
+  text-decoration: underline;
+}
+
+/* La pastille : un emoji d'enveloppe dit qu'elle s'ouvre. */
+.emoji {
+  grid-area: 1 / 1;
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Le crédit du site, au milieu du pied. */
+.credit {
+  left: 50%;
+  translate: -50% 0;
+  transition: color 0.3s ease;
+}
+
+.credit:hover {
+  color: #000;
+}

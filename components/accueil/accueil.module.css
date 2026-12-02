@@ -1,0 +1,175 @@
+.accueil {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--creme);
+}
+
+/* Le seuil : une zone généreuse autour du nom, pour que le survol ne
+   s'interrompe pas au moindre écart de la souris. */
+.seuil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(360px, 80vw);
+  height: 140px;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.seuil:focus-visible {
+  outline: none;
+}
+
+.titre {
+  grid-area: 1 / 1;
+  font-weight: 510;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.titre {
+  perspective: 500px;
+  font-variant-ligatures: none;
+  font-size: 36px;
+  letter-spacing: -1.44px;
+  color: var(--encre);
+}
+
+
+.entrer {
+  grid-area: 1 / 1;
+  font-size: 16px;
+  font-weight: 510;
+  letter-spacing: -0.64px;
+  line-height: normal;
+  white-space: nowrap;
+  color: var(--ardoise);
+  visibility: hidden;
+}
+
+/* L'invitation à cliquer, sous le nom. */
+.indice {
+  position: absolute;
+  top: calc(50% + 34px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.indiceDoigt {
+  display: none;
+}
+
+@media (hover: none) {
+  .indiceSouris {
+    display: none;
+  }
+
+  .indiceDoigt {
+    display: inline;
+  }
+}
+
+/* Les mentions des coins. */
+.coin {
+  position: absolute;
+  bottom: 20px;
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+}
+
+.coinGauche {
+  left: 20px;
+}
+
+.coinDroit {
+  right: 20px;
+}
+
+/* L'intro : un calque plein écran au-dessus de tout (menu compris),
+   transparent aux clics. */
+.galerie {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Le cadre couvre l'écran ; c'est son clip-path, piloté par GSAP, qui
+   n'en laisse voir que la fenêtre. */
+.cadre {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(50% 50% 50% 50%);
+  will-change: clip-path;
+}
+
+/* Chaque tirage a la taille du cadre ouvert : on voit le verre en entier,
+   pas un détail recadré. */
+.vue {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 132px;
+  height: 176px;
+  translate: -50% -50%;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.mots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mot {
+  font-size: 36px;
+  font-weight: 510;
+  letter-spacing: -1.44px;
+  line-height: normal;
+  color: var(--encre);
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.ecart {
+  flex: none;
+  width: 12px;
+}
+
+.compteur {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+  font-variant-numeric: tabular-nums;
+  visibility: hidden;
+}
+
+@media (max-width: 767px) {
+  .mot {
+    font-size: 26px;
+  }
+}

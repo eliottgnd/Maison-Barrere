@@ -1,0 +1,406 @@
+.page {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* Le socle porte la perspective et l'ombre sur la table ; le cadre, posé
+   dessus, est l'objet qui s'incline. Il a la place de la carte dans la
+   maquette (925 px sur un écran de 1280 × 832), à l'échelle de l'écran. */
+.socle {
+  position: relative;
+  perspective: 1600px;
+  perspective-origin: 50% 30%;
+}
+
+.ombreSol {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 14%;
+  bottom: -6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.12) 60%, transparent);
+  filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cadre {
+  position: relative;
+  width: min(calc(925 / 1280 * 100vw), calc(925 / 832 * 100dvh));
+  aspect-ratio: 925 / 386;
+  perspective: 1800px;
+  transform-style: preserve-3d;
+  border-radius: 6px;
+}
+
+/* La matière du papier, au-dessus des deux cartes : la lumière des trois
+   volets (le pli de gauche creuse, celui de droite
+   bombe), comme une carte qui garde la mémoire de ses plis. */
+.matiere {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(0, 0, 0, 0.02) 22%,
+      rgba(0, 0, 0, 0.14) calc(295 / 925 * 100% - 0.5px),
+      rgba(255, 255, 255, 0.4) calc(295 / 925 * 100% + 0.5px),
+      rgba(255, 255, 255, 0.06) calc(295 / 925 * 100% + 4%),
+      rgba(0, 0, 0, 0.03) 50%,
+      rgba(255, 255, 255, 0.12) calc(630 / 925 * 100% - 0.5px),
+      rgba(0, 0, 0, 0.16) calc(630 / 925 * 100% + 0.5px),
+      rgba(0, 0, 0, 0.05) calc(630 / 925 * 100% + 4%),
+      rgba(255, 255, 255, 0.06) 100%
+    );
+  mix-blend-mode: multiply;
+}
+
+.page[data-battement] .matiere {
+  opacity: 1;
+}
+
+/* Le reflet du couchage du papier, qui suit la lumière de la souris. */
+.reflet {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 90% at var(--lx, 30%) var(--ly, 10%),
+    rgba(255, 255, 255, 0.32),
+    rgba(255, 255, 255, 0) 70%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 925px;
+  height: 386px;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+}
+
+:global(.js) .plan:not([data-pret]) {
+  visibility: hidden;
+}
+
+.tenue,
+.inclinaison {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.volet {
+  position: absolute;
+  top: 0;
+  height: 386px;
+  transform-style: preserve-3d;
+}
+
+.volet[data-volet="gauche"] {
+  transform-origin: 100% 50%;
+}
+
+.volet[data-volet="droite"] {
+  transform-origin: 0% 50%;
+}
+
+.recto,
+.verso {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 4px 4px 5px rgba(0, 0, 0, 0.25);
+}
+
+.volet[data-volet="gauche"] .recto,
+.volet[data-volet="gauche"] .verso {
+  border-radius: 8px 0 0 8px;
+}
+
+.volet[data-volet="droite"] .recto,
+.volet[data-volet="droite"] .verso {
+  border-radius: 0 8px 8px 0;
+}
+
+/* L'image de la carte, cadrée comme dans la maquette (112,18 % × 128,39 %,
+   décalée de -6,05 % / -14,13 %), recoupée volet par volet. */
+.image {
+  position: absolute;
+  top: -54.54px;
+  width: 1037.67px;
+  height: 495.59px;
+}
+
+.image img {
+  object-fit: cover;
+}
+
+/* L'ombre qui couvre un volet tant qu'il est replié. */
+.ombre {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ombre[data-ombre="droite"] {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15));
+}
+
+/* Le dos du papier, visible quand le volet est rabattu. */
+.verso {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(120deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.06)),
+    #f1eee6;
+}
+
+/* Les plis, tracés par la maquette comme une ligne de 386 px tournée de
+   90° avec son ombre. */
+.pli {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 386px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform: translateZ(0.5px);
+}
+
+.pliTrait {
+  position: relative;
+  flex: none;
+  width: 386px;
+  height: 0;
+  rotate: 90deg;
+}
+
+.pliImage {
+  position: absolute;
+  top: -17px;
+  left: -4.15%;
+  max-width: none;
+}
+
+/* Les repères : le groupe de la maquette (point bleu et halo) fait 34 px,
+   son halo en déborde jusqu'à 114 px. */
+.repere {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  transform: translateZ(1px);
+  border-radius: 50%;
+}
+
+.repereImage {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  max-width: none;
+  pointer-events: none;
+}
+
+.pouls {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 1.5px solid #0088ff;
+  opacity: 0;
+}
+
+.page[data-battement] .pouls {
+  animation: pouls 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.page[data-battement] .repere:nth-of-type(2n) .pouls {
+  animation-delay: 1.2s;
+}
+
+@keyframes pouls {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(5);
+    opacity: 0;
+  }
+}
+
+.ville {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 6px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #000;
+  color: var(--creme);
+  font-size: 14px;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.repere:hover .ville,
+.repere:focus-visible .ville {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* --- La carte vivante, posée sur la carte imprimée ------------------ */
+
+.vivante {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 6px;
+  overflow: hidden;
+  visibility: hidden;
+  background: #f3f1e8;
+  /* L'épaisseur du papier, une ombre de contact, une ombre douce. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 12px 24px -10px rgba(0, 0, 0, 0.28);
+}
+
+.lieux {
+  position: absolute;
+  z-index: 4;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  visibility: hidden;
+}
+
+.lieu {
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  letter-spacing: -0.4px;
+  color: #000;
+  --teinte: rgba(255, 255, 255, 0.82);
+  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lieu:hover {
+  scale: 1.04;
+}
+
+.lieu[aria-pressed="true"] {
+  --teinte: #000;
+  color: var(--creme);
+}
+
+/* Le logo embossé au dos : de la couleur du papier, une lumière au-dessus
+   des lettres et une ombre au-dessous, comme pressé dans la feuille. */
+.logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230px;
+  translate: -50% -50%;
+}
+
+.page[data-pliee] .inclinaison {
+  cursor: pointer;
+}
+
+/* Replier / déplier : une puce de verre sous la carte. */
+.replier {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  translate: -50% 0;
+  z-index: 5;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  letter-spacing: -0.4px;
+  color: #000;
+  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.replier:hover:not(:disabled) {
+  scale: 1.04;
+}
+
+.replier:disabled {
+  cursor: default;
+}
+
+.replierLibelle {
+  display: grid;
+  overflow: hidden;
+}
+
+.replierLibelle > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  translate: 0 110%;
+  transition: translate 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.replierLibelle > span[data-actif] {
+  translate: 0 0;
+}
+
+.replierLibelle > span:first-child:not([data-actif]) {
+  translate: 0 -110%;
+}
+
+@media (max-width: 767px) {
+  .replier {
+    bottom: 40px;
+  }
+
+  .cadre {
+    width: calc(100vw - 32px);
+  }
+
+  .lieux {
+    left: 8px;
+    bottom: 8px;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page[data-battement] .pouls {
+    animation: none;
+  }
+}

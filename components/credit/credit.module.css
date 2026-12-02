@@ -1,0 +1,30 @@
+.credit {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 6;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  color: var(--ardoise);
+  transition: color 0.3s ease;
+}
+
+.credit:hover {
+  color: var(--encre);
+}
+
+@media (max-width: 767px) {
+  .credit:not([data-toujours]) {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    display: block;
+    width: fit-content;
+    margin: 8px auto 24px;
+  }
+
+  .credit[data-toujours] {
+    right: 16px;
+    bottom: 12px;
+  }
+}
