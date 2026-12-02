@@ -3,7 +3,6 @@ import jonak from "@/assets/archives/jonak.jpg";
 import longchamp from "@/assets/archives/longchamp.jpg";
 import busPalladium from "@/assets/archives/bus-palladium.jpg";
 import iconicHouse from "@/assets/archives/iconic-house.jpg";
-import poissonnerie from "@/assets/archives/poissonnerie-kennedy.jpg";
 import maigo from "@/assets/archives/maigo.jpg";
 import { grenadeBlanc, matchaTable } from "@/lib/photos";
 
@@ -32,7 +31,7 @@ export const ARCHIVES: Archive[] = [
     nom: ["Jonak"],
     image: jonak,
     couleur: "#948172",
-    x: 112,
+    x: 142,
     y: 223,
     largeur: 137,
     profondeur: 0.6,
@@ -44,7 +43,7 @@ export const ARCHIVES: Archive[] = [
     nom: ["Longchamp"],
     image: longchamp,
     couleur: "#553219",
-    x: 255,
+    x: 285,
     y: 432,
     largeur: 138,
     profondeur: 1,
@@ -56,7 +55,7 @@ export const ARCHIVES: Archive[] = [
     nom: ["Maïgo"],
     image: maigo,
     couleur: "#5b3623",
-    x: 398,
+    x: 428,
     y: 150,
     largeur: 138,
     profondeur: 0.45,
@@ -68,7 +67,7 @@ export const ARCHIVES: Archive[] = [
     nom: ["Iconic House"],
     image: iconicHouse,
     couleur: "#123966",
-    x: 541,
+    x: 571,
     y: 410,
     largeur: 138,
     profondeur: 0.9,
@@ -80,7 +79,7 @@ export const ARCHIVES: Archive[] = [
     nom: ["Bus Palladium"],
     image: busPalladium,
     couleur: "#393431",
-    x: 684,
+    x: 714,
     y: 200,
     largeur: 138,
     profondeur: 0.75,
@@ -92,7 +91,7 @@ export const ARCHIVES: Archive[] = [
     nom: ["Porte-cigarette"],
     image: matchaTable,
     couleur: "#858b4b",
-    x: 827,
+    x: 857,
     y: 440,
     largeur: 138,
     profondeur: 0.85,
@@ -105,24 +104,13 @@ export const ARCHIVES: Archive[] = [
     nom: ["Gambette"],
     image: grenadeBlanc,
     couleur: "#843325",
-    x: 970,
+    x: 1000,
     y: 170,
     largeur: 138,
     profondeur: 0.55,
     client: "Création de l’atelier",
     texte:
       "Inspiré des sculptures d’Alberto Giacometti et de l’élégance du corps féminin, Gambette repose sur deux jambes élancées qui soutiennent une délicate coupe en verre. Une silhouette à mi-chemin entre l’objet du quotidien et la sculpture.",
-  },
-  {
-    slug: "poissonnerie-kennedy",
-    nom: ["Poissonnerie", "Kennedy"],
-    image: poissonnerie,
-    couleur: "#d2432f",
-    x: 1113,
-    y: 420,
-    largeur: 138,
-    profondeur: 0.7,
-    texte: "Une collaboration avec la Poissonnerie Kennedy.",
   },
 ];
 

@@ -10,7 +10,6 @@ import jonak from "@/assets/archives/jonak.jpg";
 import longchamp from "@/assets/archives/longchamp.jpg";
 import bus from "@/assets/archives/bus-palladium.jpg";
 import iconic from "@/assets/archives/iconic-house.jpg";
-import poissonnerie from "@/assets/archives/poissonnerie-kennedy.jpg";
 import maigo from "@/assets/archives/maigo.jpg";
 import juliette from "@/assets/a-propos/juliette.jpg";
 import paysage from "@/assets/a-propos/paysage.jpg";
@@ -52,7 +51,7 @@ import styles from "./menu.module.css";
    ne se démonte jamais : posée sous la mise en page, elle attend, inerte. */
 
 const TIRAGES: Record<string, StaticImageData[]> = {
-  "/archives": [jonak, longchamp, maigo, iconic, bus, matchaTable, grenadeBlanc, poissonnerie],
+  "/archives": [jonak, longchamp, maigo, iconic, bus, matchaTable, grenadeBlanc],
   "/a-propos": [
     julietteAtelier,
     verresTorsades,

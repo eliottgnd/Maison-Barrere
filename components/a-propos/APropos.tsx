@@ -17,8 +17,7 @@ import styles from "./a-propos.module.css";
 
    D'après les inspirations envoyées par Juliette : un livre de poésie
    ouvert sur la table, des pages blanches presque vides, le texte posé en
-   cascade comme dans « Un coup de dés » de Mallarmé, des pages de photo sur
-   un aplat de couleur, les numéros de page en pied. La typographie reste
+   cascade comme dans « Un coup de dés » de Mallarmé, des pages de photo, les numéros de page en pied. La typographie reste
    celle du reste du site, SF Pro ; les flèches sont nues, sans bordure.
 
    Le livre se feuillette : un clic sur la page de droite (ou la flèche →)
@@ -36,7 +35,7 @@ type Ligne = {
 
 type Page =
   | { type: "texte"; lignes: Ligne[]; photo?: { image: StaticImageData; x: number; y: number; largeur: number; legende?: string } }
-  | { type: "photo"; image: StaticImageData; fond: string; encre: string; legende: string; titre: string }
+  | { type: "photo"; image: StaticImageData; legende: string; titre: string }
   | { type: "titre" }
   | { type: "colophon" };
 
@@ -78,7 +77,7 @@ const PAGES: Page[] = [
       { t: "et des choses faites pour durer.", x: 30, y: 60 },
     ],
   },
-  { type: "photo", image: juliette, fond: "#c39f86", encre: "#2a1a10", legende: "Juliette Barrère", titre: "L’atelier" },
+  { type: "photo", image: juliette, legende: "Juliette Barrère", titre: "L’atelier" },
   {
     type: "texte",
     lignes: [
@@ -90,8 +89,8 @@ const PAGES: Page[] = [
       { t: "artisanal.", x: 62, y: 63 },
     ],
   },
-  { type: "photo", image: verreNoirBlanc, fond: "#b5b4b5", encre: "#161616", legende: "Verre soufflé", titre: "Beaux-Arts" },
-  { type: "photo", image: verresOcre, fond: "#ccb396", encre: "#2b2014", legende: "Verres sur mesure", titre: "Le verre" },
+  { type: "photo", image: verreNoirBlanc, legende: "Verre soufflé", titre: "Beaux-Arts" },
+  { type: "photo", image: verresOcre, legende: "Verres sur mesure", titre: "Le verre" },
   {
     type: "texte",
     lignes: [
@@ -127,7 +126,7 @@ const PAGES: Page[] = [
       { t: "et artisanat.", x: 62, y: 61, style: "italique" },
     ],
   },
-  { type: "photo", image: grenadeLait, fond: "#73311a", encre: "#f4e9df", legende: "Grenade, lait", titre: "Sur la table" },
+  { type: "photo", image: grenadeLait, legende: "Grenade, lait", titre: "Sur la table" },
   {
     type: "texte",
     lignes: [
@@ -204,13 +203,13 @@ function Contenu({ n }: { n: number }) {
   } else if (p.type === "photo") {
     corps = (
       <>
-        <p className={styles.enTete} style={{ color: p.encre }}>
+        <p className={styles.enTete}>
           {p.titre}
         </p>
         <div className={styles.tirage}>
           <Image src={p.image} alt={p.legende} fill sizes="(max-width: 767px) 60vw, 20vw" className={styles.photo} />
         </div>
-        <p className={styles.legende} style={{ color: p.encre }}>
+        <p className={styles.legende}>
           {p.legende}
         </p>
       </>
@@ -245,11 +244,10 @@ function Contenu({ n }: { n: number }) {
       className={styles.contenu}
       data-type={p.type}
       data-cote={cote}
-      style={p.type === "photo" ? ({ "--fond": p.fond } as React.CSSProperties) : undefined}
     >
       {corps}
       {p.type !== "titre" && (
-        <span className={styles.folio} style={p.type === "photo" ? { color: p.encre } : undefined}>
+        <span className={styles.folio}>
           {numero}
         </span>
       )}
