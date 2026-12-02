@@ -9,6 +9,7 @@ import { useEntree } from "@/components/menu/MenuProvider";
 import Nav from "@/components/nav/Nav";
 import Credit from "@/components/credit/Credit";
 import Scene from "@/components/scene/Scene";
+import Veille from "./Veille";
 import { ARCHIVES } from "./donnees";
 import styles from "./archives.module.css";
 
@@ -24,6 +25,7 @@ export default function Archives() {
   const entree = useRef<gsap.core.Timeline | null>(null);
   const router = useRouter();
   const parti = useRef(false);
+  const table = useRef<HTMLUListElement>(null);
 
   /* Ouvrir un projet : l'image s'envole (voir lib/transition.ts), les
      autres tirages quittent la table, puis la page projet prend le relais. */
@@ -151,7 +153,7 @@ export default function Archives() {
       <h1 className="sr-only">Archives</h1>
       <Nav fil={[{ titre: "Archives" }]} instagram={false} />
       <Scene fluide>
-        <ul className={styles.table} data-table>
+        <ul ref={table} className={styles.table} data-table>
           {ARCHIVES.map((a) => (
             <li
               key={a.nom.join(" ")}
@@ -199,6 +201,7 @@ export default function Archives() {
           ))}
         </ul>
       </Scene>
+      <Veille table={table} />
       <Credit />
     </main>
   );
