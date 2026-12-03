@@ -424,7 +424,7 @@
   .apropos {
     /* La page entière tient dans l'écran, sous la barre et au-dessus des
        flèches. */
-    --l: min(calc(100vw - 48px), calc((100dvh - 230px) / 1.4));
+    --l: min(calc(100vw - 48px), calc((100dvh - 252px) / 1.4));
     align-content: start;
   }
 
@@ -436,7 +436,8 @@
     display: grid;
     justify-items: center;
     gap: 14px;
-    padding: 92px 0 8px;
+    /* La puce « Menu » descend jusqu'à 100 px : le livre commence dessous. */
+    padding: 116px 0 8px;
     animation: ouverture 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
