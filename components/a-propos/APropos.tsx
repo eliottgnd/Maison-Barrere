@@ -308,6 +308,136 @@ function Contenu({ n }: { n: number }) {
   );
 }
 
+/* Au téléphone : le livre fermé sur une seule page, qu'on tourne d'un
+   glissement du doigt (ou d'une touche sur le bord). Deux calques : la page
+   du dessus tourne autour de la reliure et découvre celle du dessous. Une
+   invitation (main qui glisse, coin corné) reste jusqu'à la première page
+   tournée. */
+function LivreMobile() {
+  const [haut, setHaut] = useState(0); // la page du dessus
+  const [bas, setBas] = useState(0); // la page du dessous
+  const [vue, setVue] = useState(false); // une page a déjà été tournée
+  const dessus = useRef<HTMLDivElement>(null);
+  const occupe = useRef(false);
+  const mode = useRef<"suivant" | "retour" | null>(null);
+  const depart = useRef<{ x: number; y: number } | null>(null);
+  const total = PAGES.length;
+
+  const d = () => (mouvementReduit() ? 0.01 : 1);
+  const ombre = () => dessus.current?.querySelector("[data-ombre-tour]") ?? null;
+
+  /* Après chaque changement de page du dessus : soit on remet la page à
+     plat (elle vient d'être tournée), soit on la fait revenir. */
+  useLayoutEffect(() => {
+    const el = dessus.current;
+    if (!el) return;
+    if (mode.current === "suivant") {
+      mode.current = null;
+      gsap.set(el, { rotationY: 0 });
+      gsap.set(ombre(), { opacity: 0 });
+      occupe.current = false;
+    } else if (mode.current === "retour") {
+      mode.current = null;
+      gsap.set(el, { rotationY: -118 });
+      gsap
+        .timeline({
+          onComplete: () => {
+            setBas(haut);
+            occupe.current = false;
+          },
+        })
+        .to(el, { rotationY: 0, duration: 0.85 * d(), ease: "bascule" }, 0)
+        .fromTo(ombre(), { opacity: 1 }, { opacity: 0, duration: 0.85 * d(), ease: "power1.out" }, 0);
+    }
+  }, [haut]);
+
+  const suivante = () => {
+    if (occupe.current || haut >= total - 1) return;
+    occupe.current = true;
+    setVue(true);
+    setBas(haut + 1);
+    requestAnimationFrame(() => {
+      gsap
+        .timeline({
+          onComplete: () => {
+            mode.current = "suivant";
+            setHaut(haut + 1);
+          },
+        })
+        .to(dessus.current, { rotationY: -118, duration: 0.85 * d(), ease: "bascule" }, 0)
+        .to(ombre(), { opacity: 1, duration: 0.85 * d(), ease: "power1.in" }, 0);
+    });
+  };
+
+  const precedente = () => {
+    if (occupe.current || haut <= 0) return;
+    occupe.current = true;
+    setVue(true);
+    mode.current = "retour";
+    setHaut(haut - 1);
+  };
+
+  const appui = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest("a")) return;
+    depart.current = { x: e.clientX, y: e.clientY };
+  };
+  const relache = (e: React.PointerEvent<HTMLDivElement>) => {
+    const a = depart.current;
+    depart.current = null;
+    if (!a) return;
+    const dx = e.clientX - a.x;
+    const dy = e.clientY - a.y;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) suivante();
+      else precedente();
+      return;
+    }
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      const r = e.currentTarget.getBoundingClientRect();
+      if (e.clientX - r.left > r.width / 2) suivante();
+      else precedente();
+    }
+  };
+
+  return (
+    <div className={styles.mobile}>
+      <div className={styles.carnet} onPointerDown={appui} onPointerUp={relache} onPointerCancel={() => (depart.current = null)}>
+        <div className={styles.pageMobile} aria-hidden="true" inert>
+          <Contenu n={bas} />
+        </div>
+        <div ref={dessus} className={`${styles.pageMobile} ${styles.pageDessus}`} aria-live="polite">
+          <Contenu n={haut} />
+          <div className={styles.ombreTour} data-ombre-tour />
+          {!vue && <span className={styles.coin} aria-hidden="true" />}
+        </div>
+        {/* La page suivante, chargée d'avance, hors de vue. */}
+        {haut + 1 < total && (
+          <div className={styles.prechargement} aria-hidden="true" inert>
+            <Contenu n={haut + 1} />
+          </div>
+        )}
+      </div>
+
+      <div className={styles.piedMobile}>
+        <button type="button" className={styles.fleche} data-sens="avant" onClick={precedente} disabled={haut === 0} aria-label="Page précédente">
+          <FlecheLivre sens={-1} />
+        </button>
+        <span className={styles.compteur}>
+          {String(haut + 1).padStart(2, "0")}
+          <span className={styles.total}> / {String(total).padStart(2, "0")}</span>
+        </span>
+        <button type="button" className={styles.fleche} data-sens="apres" onClick={suivante} disabled={haut === total - 1} aria-label="Page suivante">
+          <FlecheLivre sens={1} />
+        </button>
+      </div>
+      <p className={styles.invitation} data-vue={vue || undefined} aria-hidden="true">
+        <span className={styles.main} />
+        Glissez pour tourner les pages
+      </p>
+    </div>
+  );
+}
+
 export default function APropos() {
   const racine = useRef<HTMLElement>(null);
   const livre = useRef<HTMLDivElement>(null);
@@ -318,7 +448,7 @@ export default function APropos() {
   const [etale, setEtale] = useState(0); // la double page ouverte : 0 à N
   const [telephone, setTelephone] = useState(false);
 
-  /* Au téléphone, toutes les pages sont lisibles à la fois. */
+  /* Au téléphone, le livre passe à une seule page (voir LivreMobile). */
   useEffect(() => {
     const m = matchMedia("(max-width: 767px)");
     const suivre = () => setTelephone(m.matches);
@@ -500,6 +630,7 @@ export default function APropos() {
           </button>
         </div>
       </div>
+      {telephone && <LivreMobile />}
       <Credit />
     </main>
   );
