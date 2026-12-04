@@ -65,7 +65,9 @@ modifiable par `CONTACT_TO`).
   sans compte ni clé. Au premier message, FormSubmit écrit à la boîte
   destinataire pour faire confirmer l'adresse : cliquer sur son lien une
   fois, puis les messages arrivent directement.
-- Avec `RESEND_API_KEY` (et `CONTACT_FROM` sur un domaine vérifié), l'envoi
-  passe par [Resend](https://resend.com).
+- Avec `RESEND_API_KEY`, l'envoi passe par [Resend](https://resend.com), depuis
+  `contact@maisonbarrere.fr`. Le domaine `maisonbarrere.fr` doit être vérifié
+  dans Resend (onglet Domains, entrées DNS à ajouter chez l'hébergeur du
+  domaine). `CONTACT_FROM` permet de changer l'expéditeur.
 
 En cas d'échec, le formulaire affiche un message qui renvoie vers Instagram.
