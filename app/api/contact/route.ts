@@ -5,9 +5,9 @@ import { NextResponse } from "next/server";
    Les messages vont à Juliette (CONTACT_TO, par défaut sa boîte Gmail).
    Deux façons de les lui faire parvenir, essayées dans cet ordre :
 
-   1. Resend, si RESEND_API_KEY est définie : l'envoi part de l'adresse
-      CONTACT_FROM (un domaine vérifié chez Resend ; par défaut, le domaine
-      bac à sable de Resend).
+   1. Resend, si RESEND_API_KEY est définie : l'envoi part de
+      contact@maisonbarrere.fr (le domaine doit être vérifié chez Resend),
+      ou de CONTACT_FROM si elle est définie.
    2. Sinon FormSubmit (formsubmit.co), qui ne demande ni compte ni clé.
       Au tout premier message, FormSubmit écrit à la boîte destinataire
       pour qu'on confirme l'adresse : il suffit de cliquer sur son lien,
@@ -76,7 +76,7 @@ async function parResend(cle: string, a: string, nom: string, email: string, lig
     method: "POST",
     headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.CONTACT_FROM ?? "Maison Barrere <onboarding@resend.dev>",
+      from: process.env.CONTACT_FROM ?? "Maison Barrere <contact@maisonbarrere.fr>",
       to: [a],
       reply_to: email,
       subject: `Nouveau message de ${nom}`,
